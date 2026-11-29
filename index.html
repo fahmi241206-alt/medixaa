@@ -1,0 +1,2337 @@
+import React, { useState, useEffect, useRef } from 'react';
+import {
+  Compass,
+  MapPin,
+  QrCode,
+  Copy,
+  Check,
+  ExternalLink,
+  Download,
+  Volume2,
+  VolumeX,
+  Sparkles,
+  BookOpen,
+  MessageCircle,
+  HelpCircle,
+  Trophy,
+  Gamepad2,
+  X,
+  ArrowUp,
+  RotateCcw,
+  Star,
+  Flame,
+  Archive,
+  ChevronRight,
+  Layers,
+  Award
+} from 'lucide-react';
+
+/**
+ * ============================================================================
+ * MEDIXA — ADVENTURE LEARNING PLATFORM
+ * Theme: 3D Cartoon Tropical Adventure (Inspired by Crash Bandicoot)
+ * Palette:
+ * - Cream: #F5EBD3
+ * - Forest Green: #174D38
+ * - Leaf Green: #78A94B
+ * - Deep Green: #0D392B
+ * - Warm Yellow: #E9C75B
+ * - Earth Brown: #986B43
+ * ============================================================================
+ */
+
+// Exact Learning Resources Data (Strictly preserved URLs & filenames)
+const LEARNING_ZONES = [
+  {
+    id: 'zone-01',
+    number: '01',
+    type: 'LEARNING FLYER',
+    location: 'JUNGLE GATE',
+    label: 'START HERE',
+    description: 'Start your adventure by exploring the learning information and introduction.',
+    platform: 'Canva',
+    url: 'https://canva.link/8gcyfs9j94iomvt',
+    primaryBtn: 'OPEN FLYER',
+    qrFilename: 'MEDIXA_Learning_Flyer_QR.png',
+    themeColor: '#78A94B',
+    accentColor: '#174D38',
+    mascotPose: 'waving',
+    sceneType: 'jungle-gate'
+  },
+  {
+    id: 'zone-02',
+    number: '02',
+    type: 'LEARNING PRESENTATION',
+    location: 'ANCIENT TEMPLE',
+    label: 'CORE MATERIAL',
+    description: 'Discover the learning materials and explore the main presentation.',
+    platform: 'Canva',
+    url: 'https://canva.link/0y36jbgo7onmtcd',
+    primaryBtn: 'OPEN PRESENTATION',
+    qrFilename: 'MEDIXA_Presentation_QR.png',
+    themeColor: '#E9C75B',
+    accentColor: '#986B43',
+    mascotPose: 'exploring',
+    sceneType: 'ancient-temple'
+  },
+  {
+    id: 'zone-03',
+    number: '03',
+    type: 'DISCUSSION & Q&A',
+    location: 'CAMPFIRE CAMP',
+    label: 'INTERACTIVE HUB',
+    description: 'Share your ideas, ask questions, and join the learning discussion.',
+    platform: 'Padlet',
+    url: 'https://padlet.com/250210301021/sesi-diskusi-dan-tanya-jawab-s025vlrbtbr9my5cjl8a',
+    primaryBtn: 'JOIN DISCUSSION',
+    qrFilename: 'MEDIXA_Discussion_QR.png',
+    themeColor: '#D97736',
+    accentColor: '#0D392B',
+    mascotPose: 'thinking',
+    sceneType: 'campfire-camp'
+  },
+  {
+    id: 'zone-04',
+    number: '04',
+    type: 'PRETEST',
+    location: 'FIRST CHALLENGE',
+    label: 'BEFORE LEARNING',
+    description: 'Test your initial knowledge before starting the learning adventure.',
+    platform: 'Google Forms',
+    url: 'https://forms.gle/HgnFddsj616cmmX78',
+    primaryBtn: 'START PRETEST',
+    qrFilename: 'MEDIXA_Pretest_QR.png',
+    themeColor: '#986B43',
+    accentColor: '#174D38',
+    mascotPose: 'running',
+    sceneType: 'first-challenge'
+  },
+  {
+    id: 'zone-05',
+    number: '05',
+    type: 'POSTTEST',
+    location: 'FINAL CHALLENGE',
+    label: 'AFTER LEARNING',
+    description: 'Complete the final challenge and evaluate what you have learned.',
+    platform: 'Google Forms',
+    url: 'https://forms.gle/kmL7nD422bqKg6YE6',
+    primaryBtn: 'START POSTTEST',
+    qrFilename: 'MEDIXA_Posttest_QR.png',
+    themeColor: '#174D38',
+    accentColor: '#E9C75B',
+    mascotPose: 'celebrating',
+    sceneType: 'final-challenge'
+  },
+  {
+    id: 'zone-06',
+    number: '06',
+    type: 'KAHOOT GAME',
+    location: 'BONUS GAME ZONE',
+    label: 'BONUS LEVEL',
+    description: 'Enjoy an interactive quiz and discover the teacher through a fun game.',
+    platform: 'Kahoot',
+    url: 'https://create.kahoot.it/share/get-to-know-your-teacher/5c0eec4a-2a0e-42d7-9f89-90cf53ef5db8',
+    primaryBtn: 'PLAY KAHOOT',
+    qrFilename: 'MEDIXA_Kahoot_QR.png',
+    themeColor: '#5B9A38',
+    accentColor: '#E9C75B',
+    mascotPose: 'celebrating',
+    sceneType: 'bonus-game'
+  }
+];
+
+// Adventure Map Checkpoints
+const JOURNEY_CHECKPOINTS = [
+  {
+    step: '01',
+    title: 'EXPLORE',
+    subtitle: 'Jungle Gate & Info',
+    targetId: 'zone-01',
+    description: 'Begin at the Jungle Gate to inspect the Learning Flyer and mission brief.',
+    x: 14,
+    y: 72
+  },
+  {
+    step: '02',
+    title: 'PREPARE',
+    subtitle: 'First Challenge',
+    targetId: 'zone-04',
+    description: 'Test your initial knowledge at the Wooden Crate Checkpoint before entering the temple.',
+    x: 33,
+    y: 42
+  },
+  {
+    step: '03',
+    title: 'LEARN',
+    subtitle: 'Ancient Temple',
+    targetId: 'zone-02',
+    description: 'Climb the Ancient Temple steps to unlock the core learning presentation.',
+    x: 53,
+    y: 65
+  },
+  {
+    step: '04',
+    title: 'INTERACT',
+    subtitle: 'Campfire Camp',
+    targetId: 'zone-03',
+    description: 'Gather around the Campfire to ask questions and share insights with fellow explorers.',
+    x: 72,
+    y: 34
+  },
+  {
+    step: '05',
+    title: 'EVALUATE',
+    subtitle: 'Final & Bonus Zone',
+    targetId: 'zone-05',
+    description: 'Conquer the Final Challenge and celebrate in the Bonus Kahoot Game Zone!',
+    x: 88,
+    y: 62
+  }
+];
+
+/**
+ * Web Audio Synthesizer for Playful 3D Adventure Sound Effects
+ */
+class AdventureSoundFX {
+  constructor() {
+    this.ctx = null;
+    this.muted = false;
+  }
+
+  init() {
+    if (!this.ctx && typeof window !== 'undefined') {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) {
+        this.ctx = new AudioCtx();
+      }
+    }
+    if (this.ctx && this.ctx.state === 'suspended') {
+      this.ctx.resume();
+    }
+  }
+
+  playTone(freq, type = 'sine', duration = 0.15, slideFreq = null, volume = 0.12) {
+    if (this.muted) return;
+    try {
+      this.init();
+      if (!this.ctx) return;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+      if (slideFreq) {
+        osc.frequency.exponentialRampToValueAtTime(slideFreq, this.ctx.currentTime + duration);
+      }
+      gain.gain.setValueAtTime(volume, this.ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start();
+      osc.stop(this.ctx.currentTime + duration);
+    } catch (e) {
+      // Ignore audio autoplay block
+    }
+  }
+
+  playPop() {
+    this.playTone(420, 'triangle', 0.12, 680, 0.1);
+  }
+
+  playCrateSmash() {
+    if (this.muted) return;
+    this.playTone(160, 'square', 0.14, 55, 0.14);
+    setTimeout(() => this.playTone(580, 'sine', 0.18, 920, 0.12), 70);
+  }
+
+  playCollectFruit() {
+    this.playTone(523.25, 'sine', 0.1, 659.25, 0.1);
+    setTimeout(() => this.playTone(783.99, 'triangle', 0.2, 1046.5, 0.12), 80);
+  }
+
+  playSuccess() {
+    const notes = [523.25, 659.25, 783.99, 1046.5];
+    notes.forEach((n, idx) => {
+      setTimeout(() => this.playTone(n, 'triangle', 0.22, null, 0.1), idx * 75);
+    });
+  }
+}
+
+const sfx = new AdventureSoundFX();
+
+/**
+ * Custom 3D-Styled MEDIXA Brand Logo Component
+ * Matches the glossy 3D emerald green 'C' emblem containing a friendly fox silhouette + bold wordmark
+ */
+const MedixaLogo = ({ size = 'md', showTagline = false }) => {
+  const dimensions = {
+    sm: { icon: 36, text: 'text-2xl', gap: 'gap-2.5' },
+    md: { icon: 48, text: 'text-3xl sm:text-4xl', gap: 'gap-3' },
+    lg: { icon: 76, text: 'text-5xl sm:text-6xl md:text-7xl', gap: 'gap-4 sm:gap-5' }
+  }[size] || { icon: 48, text: 'text-3xl', gap: 'gap-3' };
+
+  return (
+    <div className="inline-flex flex-col items-start select-none">
+      <div className={`flex items-center ${dimensions.gap}`}>
+        {/* 3D Glossy Emerald C + Fox Silhouette Mark */}
+        <div
+          className="relative flex-shrink-0 drop-shadow-[0_8px_12px_rgba(13,57,43,0.28)] transition-transform duration-300 hover:scale-105"
+          style={{ width: dimensions.icon, height: dimensions.icon }}
+        >
+          <svg viewBox="0 0 120 120" className="w-full h-full overflow-visible">
+            <defs>
+              <linearGradient id="medixaEmblemGrad" x1="15%" y1="10%" x2="85%" y2="90%">
+                <stop offset="0%" stopColor="#2F855A" />
+                <stop offset="45%" stopColor="#174D38" />
+                <stop offset="100%" stopColor="#09291E" />
+              </linearGradient>
+              <linearGradient id="medixaRimLight" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="#9AE6B4" stopOpacity="0.85" />
+                <stop offset="50%" stopColor="#78A94B" stopOpacity="0.2" />
+                <stop offset="100%" stopColor="#0D392B" stopOpacity="0" />
+              </linearGradient>
+              <filter id="innerBevel" x="-10%" y="-10%" width="120%" height="120%">
+                <feDropShadow dx="0" dy="4" stdDeviation="3" floodColor="#071F17" floodOpacity="0.45" />
+              </filter>
+            </defs>
+
+            {/* 3D Extrusion Base */}
+            <path
+              d="M96 34 C86 19, 68 12, 50 15 C24 19, 8 43, 12 69 C16 95, 40 112, 66 108 C80 105, 92 97, 99 85 L81 74 C76 81, 68 86, 59 87 C44 89, 31 78, 29 63 C27 48, 38 35, 53 33 C63 32, 73 37, 78 45 Z"
+              fill="#08241A"
+              transform="translate(0, 5)"
+            />
+
+            {/* Main Glossy 'C' Body */}
+            <path
+              d="M96 34 C86 19, 68 12, 50 15 C24 19, 8 43, 12 69 C16 95, 40 112, 66 108 C80 105, 92 97, 99 85 L81 74 C76 81, 68 86, 59 87 C44 89, 31 78, 29 63 C27 48, 38 35, 53 33 C63 32, 73 37, 78 45 Z"
+              fill="url(#medixaEmblemGrad)"
+              stroke="url(#medixaRimLight)"
+              strokeWidth="2.5"
+              filter="url(#innerBevel)"
+            />
+
+            {/* Fox Silhouette Carved Inside the C */}
+            <path
+              d="M42 75 C42 63, 47 54, 46 43 C46 39, 49 38, 52 42 C55 46, 58 47, 63 47 C68 47, 73 49, 77 52 C80 54, 80 57, 76 59 C72 61, 67 61, 64 63 C62 65, 63 70, 65 75 Z"
+              fill="url(#medixaEmblemGrad)"
+              stroke="#86C46D"
+              strokeWidth="2.5"
+              strokeLinejoin="round"
+            />
+            {/* Fox Cute Eye Dot */}
+            <circle cx="63" cy="53" r="2.2" fill="#F5EBD3" />
+            {/* Specular Gloss Highlight */}
+            <path
+              d="M22 46 C26 30, 41 20, 58 20"
+              fill="none"
+              stroke="#FFFFFF"
+              strokeOpacity="0.45"
+              strokeWidth="3.5"
+              strokeLinecap="round"
+            />
+          </svg>
+        </div>
+
+        {/* Bold Brand Wordmark */}
+        <span
+          className={`font-black tracking-tight text-[#0D392B] leading-none ${dimensions.text}`}
+          style={{
+            fontFamily: "'Fredoka', 'Nunito', sans-serif",
+            textShadow: '0 3px 0 rgba(255,255,255,0.65)'
+          }}
+        >
+          Medixa
+        </span>
+      </div>
+      {showTagline && (
+        <span className="mt-2 text-xs sm:text-sm font-bold tracking-wider uppercase text-[#174D38] bg-[#E9C75B]/45 px-3 py-1 rounded-full border border-[#986B43]/30">
+          All Your Learning Media in One Place.
+        </span>
+      )}
+    </div>
+  );
+};
+
+/**
+ * Custom 3D-Styled MEDIXA Fox Mascot Component
+ * Consistent character design: Warm orange-brown fur, cream cheeks & tail tip,
+ * forest green hoodie with white MEDIXA emblem, brown adventure backpack, expressive poses.
+ */
+const MedixaMascot = ({ pose = 'standing', className = 'w-44 h-44', interactive = true }) => {
+  const [wink, setWink] = useState(false);
+
+  const handleMascotClick = () => {
+    if (!interactive) return;
+    sfx.playCollectFruit();
+    setWink(true);
+    setTimeout(() => setWink(false), 600);
+  };
+
+  // Pose-specific transforms
+  const poseAnimations = {
+    standing: 'animate-mascot-idle',
+    waving: 'animate-mascot-bounce',
+    running: 'animate-mascot-run',
+    exploring: 'animate-mascot-idle',
+    thinking: 'animate-mascot-sway',
+    celebrating: 'animate-mascot-jump'
+  };
+
+  return (
+    <div
+      onClick={handleMascotClick}
+      title="Click MEDIXA Mascot!"
+      className={`relative select-none ${interactive ? 'cursor-pointer group' : ''} ${
+        poseAnimations[pose] || 'animate-mascot-idle'
+      } ${className}`}
+    >
+      <svg viewBox="0 0 240 260" className="w-full h-full overflow-visible drop-shadow-[0_14px_18px_rgba(13,57,43,0.28)]">
+        <defs>
+          {/* Fur 3D Gradients */}
+          <radialGradient id="foxFurMain" cx="40%" cy="35%" r="65%">
+            <stop offset="0%" stopColor="#E68A3E" />
+            <stop offset="60%" stopColor="#C86826" />
+            <stop offset="100%" stopColor="#8F4314" />
+          </radialGradient>
+          <radialGradient id="foxCreamFur" cx="50%" cy="40%" r="60%">
+            <stop offset="0%" stopColor="#FFFDF7" />
+            <stop offset="70%" stopColor="#F5EBD3" />
+            <stop offset="100%" stopColor="#DFCFA9" />
+          </radialGradient>
+          {/* Green Hoodie 3D Gradient */}
+          <linearGradient id="hoodieGreen" x1="20%" y1="0%" x2="80%" y2="100%">
+            <stop offset="0%" stopColor="#3B8259" />
+            <stop offset="50%" stopColor="#235E3F" />
+            <stop offset="100%" stopColor="#123A25" />
+          </linearGradient>
+          {/* Backpack Brown Gradient */}
+          <linearGradient id="backpackBrown" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#A9794E" />
+            <stop offset="100%" stopColor="#6D4827" />
+          </linearGradient>
+          {/* Inner Ear Gradient */}
+          <linearGradient id="innerEarGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="#F5EBD3" />
+            <stop offset="100%" stopColor="#D6A97A" />
+          </linearGradient>
+        </defs>
+
+        {/* Ground Soft Contact Shadow */}
+        <ellipse cx="118" cy="244" rx="56" ry="11" fill="#0D392B" opacity="0.24" />
+
+        {/* Fluffy Fox Tail (Behind Body) */}
+        <g className="origin-[140px_190px] animate-tail-wag">
+          <path
+            d="M138 188 C175 182, 212 162, 214 134 C216 112, 195 104, 178 118 C162 132, 152 156, 134 172 Z"
+            fill="url(#foxFurMain)"
+          />
+          {/* White/Cream Fluffy Tail Tip */}
+          <path
+            d="M196 112 C208 110, 216 122, 214 136 C212 146, 203 153, 193 156 C195 144, 192 132, 185 124 C188 118, 192 114, 196 112 Z"
+            fill="url(#foxCreamFur)"
+          />
+        </g>
+
+        {/* Adventure Backpack (Visible Behind Shoulders) */}
+        <g>
+          <rect x="74" y="128" width="88" height="68" rx="24" fill="url(#backpackBrown)" />
+          <rect x="82" y="134" width="72" height="24" rx="12" fill="#B8875B" opacity="0.55" />
+          {/* Bedroll on top of backpack */}
+          <rect x="84" y="118" width="68" height="16" rx="8" fill="#E9C75B" stroke="#986B43" strokeWidth="2" />
+        </g>
+
+        {/* Short Sturdy Fox Legs & Dark Brown Paws */}
+        <g>
+          {/* Left Leg */}
+          <path
+            d={
+              pose === 'running'
+                ? 'M94 198 L82 226 L98 230 L108 202 Z'
+                : 'M94 200 L92 232 L109 232 L111 200 Z'
+            }
+            fill="url(#foxFurMain)"
+          />
+          <ellipse cx={pose === 'running' ? '88' : '99'} cy={pose === 'running' ? '229' : '234'} rx="12" ry="7" fill="#4A2B16" />
+
+          {/* Right Leg */}
+          <path
+            d={
+              pose === 'running'
+                ? 'M128 198 L144 224 L130 230 L118 202 Z'
+                : 'M125 200 L127 232 L144 232 L142 200 Z'
+            }
+            fill="url(#foxFurMain)"
+          />
+          <ellipse cx={pose === 'running' ? '138' : '136'} cy={pose === 'running' ? '228' : '234'} rx="12" ry="7" fill="#4A2B16" />
+        </g>
+
+        {/* Forest Green Hoodie Torso */}
+        <g>
+          <path
+            d="M80 135 C78 165, 80 195, 86 205 C96 211, 140 211, 150 205 C156 195, 158 165, 156 135 C152 122, 84 122, 80 135 Z"
+            fill="url(#hoodieGreen)"
+          />
+          {/* Hoodie Ribbed Hem */}
+          <path
+            d="M85 196 Q118 203 151 196 L150 206 Q118 212 86 206 Z"
+            fill="#153E29"
+          />
+          {/* Front Kangaroo Pocket */}
+          <path
+            d="M96 172 L140 172 L144 192 Q118 197 92 192 Z"
+            fill="#1B4D33"
+            stroke="#2E7550"
+            strokeWidth="1.5"
+          />
+          {/* Backpack Shoulder Straps */}
+          <path d="M91 128 C87 148, 87 170, 91 186" fill="none" stroke="#8C5E35" strokeWidth="7" strokeLinecap="round" />
+          <path d="M145 128 C149 148, 149 170, 145 186" fill="none" stroke="#8C5E35" strokeWidth="7" strokeLinecap="round" />
+
+          {/* White MEDIXA 'C' Emblem on Hoodie Chest */}
+          <g transform="translate(124, 143) scale(0.24)">
+            <path
+              d="M96 34 C86 19, 68 12, 50 15 C24 19, 8 43, 12 69 C16 95, 40 112, 66 108 C80 105, 92 97, 99 85 L81 74 C76 81, 68 86, 59 87 C44 89, 31 78, 29 63 C27 48, 38 35, 53 33 C63 32, 73 37, 78 45 Z"
+              fill="#F5EBD3"
+            />
+            <path
+              d="M44 74 C44 63, 49 54, 48 44 C48 41, 51 40, 53 43 C56 47, 59 48, 63 48 C68 48, 72 50, 75 53 C78 55, 78 57, 74 59 C70 61, 66 61, 64 63 C62 65, 63 69, 65 74 Z"
+              fill="#F5EBD3"
+            />
+          </g>
+
+          {/* Hoodie Collar & Drawstrings */}
+          <path
+            d="M84 126 Q118 144 152 126 Q142 116 118 118 Q94 116 84 126 Z"
+            fill="#18472F"
+          />
+          <path d="M108 134 L106 153" stroke="#D9E8D8" strokeWidth="2.8" strokeLinecap="round" />
+          <path d="M128 134 L130 153" stroke="#D9E8D8" strokeWidth="2.8" strokeLinecap="round" />
+        </g>
+
+        {/* Left Arm (Pose Reactive) */}
+        <g>
+          {pose === 'waving' || pose === 'celebrating' ? (
+            <g className="origin-[82px_142px] animate-arm-wave">
+              <path d="M84 140 C64 126, 54 106, 62 92" fill="none" stroke="url(#hoodieGreen)" strokeWidth="20" strokeLinecap="round" />
+              <circle cx="62" cy="90" r="10" fill="#4A2B16" />
+            </g>
+          ) : (
+            <g>
+              <path d="M84 142 C70 155, 72 172, 84 176" fill="none" stroke="url(#hoodieGreen)" strokeWidth="19" strokeLinecap="round" />
+              <circle cx="86" cy="176" r="9.5" fill="#4A2B16" />
+            </g>
+          )}
+        </g>
+
+        {/* Right Arm (Pose Reactive) */}
+        <g>
+          {pose === 'celebrating' ? (
+            <g>
+              <path d="M152 140 C172 126, 182 106, 174 92" fill="none" stroke="url(#hoodieGreen)" strokeWidth="20" strokeLinecap="round" />
+              <circle cx="174" cy="90" r="10" fill="#4A2B16" />
+            </g>
+          ) : pose === 'thinking' ? (
+            <g>
+              <path d="M152 142 C168 152, 162 132, 142 122" fill="none" stroke="url(#hoodieGreen)" strokeWidth="19" strokeLinecap="round" />
+              <circle cx="140" cy="120" r="9.5" fill="#4A2B16" />
+            </g>
+          ) : pose === 'exploring' ? (
+            <g>
+              <path d="M152 142 C172 146, 182 136, 186 126" fill="none" stroke="url(#hoodieGreen)" strokeWidth="19" strokeLinecap="round" />
+              <circle cx="186" cy="125" r="9.5" fill="#4A2B16" />
+              {/* Golden Compass / Spyglass Prop */}
+              <circle cx="192" cy="118" r="9" fill="#E9C75B" stroke="#986B43" strokeWidth="2.5" />
+            </g>
+          ) : (
+            <g>
+              <path d="M152 142 C166 155, 164 172, 152 176" fill="none" stroke="url(#hoodieGreen)" strokeWidth="19" strokeLinecap="round" />
+              <circle cx="150" cy="176" r="9.5" fill="#4A2B16" />
+            </g>
+          )}
+        </g>
+
+        {/* Expressive 3D Cartoon Fox Head */}
+        <g className="origin-[118px_90px] transition-transform duration-300 group-hover:rotate-3">
+          {/* Left Big Fox Ear */}
+          <path
+            d="M78 66 C64 42, 64 18, 76 14 C88 10, 102 28, 104 48 Z"
+            fill="url(#foxFurMain)"
+          />
+          <path
+            d="M80 60 C71 42, 71 25, 78 22 C86 19, 95 32, 97 47 Z"
+            fill="url(#innerEarGrad)"
+          />
+
+          {/* Right Big Fox Ear */}
+          <path
+            d="M158 66 C172 42, 172 18, 160 14 C148 10, 134 28, 132 48 Z"
+            fill="url(#foxFurMain)"
+          />
+          <path
+            d="M156 60 C165 42, 165 25, 158 22 C150 19, 141 32, 139 47 Z"
+            fill="url(#innerEarGrad)"
+          />
+
+          {/* Head Tuft */}
+          <path d="M108 42 Q118 26 125 40 Q131 30 133 44 Z" fill="url(#foxFurMain)" />
+
+          {/* Main Head Shape */}
+          <path
+            d="M72 82 C70 54, 92 40, 118 40 C144 40, 166 54, 164 82 C168 96, 160 116, 118 118 C76 116, 68 96, 72 82 Z"
+            fill="url(#foxFurMain)"
+          />
+
+          {/* Cream Fluffy Cheeks & Muzzle */}
+          <path
+            d="M71 84 C65 94, 72 114, 118 118 C164 114, 171 94, 165 84 C154 88, 140 82, 118 82 C96 82, 82 88, 71 84 Z"
+            fill="url(#foxCreamFur)"
+          />
+
+          {/* Expressive Eyebrows */}
+          <path
+            d={pose === 'thinking' ? 'M90 61 Q98 55 106 60' : 'M89 60 Q98 53 107 59'}
+            fill="none"
+            stroke="#592A0C"
+            strokeWidth="3.5"
+            strokeLinecap="round"
+          />
+          <path
+            d={pose === 'thinking' ? 'M130 56 Q139 50 147 56' : 'M129 59 Q138 53 147 60'}
+            fill="none"
+            stroke="#592A0C"
+            strokeWidth="3.5"
+            strokeLinecap="round"
+          />
+
+          {/* Left Eye */}
+          <g>
+            <ellipse cx="98" cy="73" rx="10" ry="12" fill="#FFFDF9" />
+            <ellipse cx="100" cy="74" rx="6.5" ry="8" fill="#5A3316" />
+            <ellipse cx="100" cy="74" rx="3.8" ry="4.8" fill="#1A0E06" />
+            <circle cx="97.5" cy="70.5" r="2.6" fill="#FFFFFF" />
+          </g>
+
+          {/* Right Eye (Winks on click!) */}
+          <g>
+            {wink ? (
+              <path
+                d="M129 74 Q138 66 147 74"
+                fill="none"
+                stroke="#3A1E0A"
+                strokeWidth="4"
+                strokeLinecap="round"
+              />
+            ) : (
+              <>
+                <ellipse cx="138" cy="73" rx="10" ry="12" fill="#FFFDF9" />
+                <ellipse cx="136" cy="74" rx="6.5" ry="8" fill="#5A3316" />
+                <ellipse cx="136" cy="74" rx="3.8" ry="4.8" fill="#1A0E06" />
+                <circle cx="133.5" cy="70.5" r="2.6" fill="#FFFFFF" />
+              </>
+            )}
+          </g>
+
+          {/* Cute Glossy Dark Nose */}
+          <ellipse cx="118" cy="88" rx="8.5" ry="6" fill="#231710" />
+          <ellipse cx="115.5" cy="86" rx="3" ry="1.6" fill="#FFFFFF" opacity="0.7" />
+
+          {/* Happy Smile */}
+          <path
+            d="M104 97 Q118 109 132 97"
+            fill="#8F2D2D"
+            stroke="#3B1E0E"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+          />
+          <path d="M111 102 Q118 106 125 102" fill="#E86F6F" />
+        </g>
+      </svg>
+    </div>
+  );
+};
+
+/**
+ * Interactive 3D Wooden Crate Component (Crash Bandicoot Inspired!)
+ * Clicking smashes/bounces the crate to reveal bonus knowledge points & Wumpa-style tropical fruits!
+ */
+const InteractiveWoodenCrate = ({ label = '?', bonusText = '+100 XP!', type = 'question' }) => {
+  const [smashed, setSmashed] = useState(false);
+  const [animating, setAnimating] = useState(false);
+
+  const handleCrateClick = () => {
+    if (animating) return;
+    setAnimating(true);
+    sfx.playCrateSmash();
+    setTimeout(() => {
+      setSmashed(true);
+      setAnimating(false);
+    }, 220);
+
+    // Respawn crate after 3.5 seconds so users can play again
+    setTimeout(() => {
+      setSmashed(false);
+    }, 3500);
+  };
+
+  return (
+    <div className="relative inline-flex items-center justify-center w-20 h-20 sm:w-24 sm:h-24 select-none">
+      {!smashed ? (
+        <button
+          type="button"
+          onClick={handleCrateClick}
+          title="Tap to smash crate!"
+          className={`w-full h-full rounded-2xl transition-all duration-200 cursor-pointer focus:outline-none ${
+            animating ? 'scale-125 rotate-12 brightness-125' : 'hover:scale-105 hover:-rotate-3 active:scale-95'
+          }`}
+        >
+          <svg viewBox="0 0 100 100" className="w-full h-full drop-shadow-[0_10px_12px_rgba(13,57,43,0.35)]">
+            <defs>
+              <linearGradient id="crateWood" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="#C88D55" />
+                <stop offset="100%" stopColor="#7C4E27" />
+              </linearGradient>
+              <linearGradient id="crateInner" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stopColor="#A66E3C" />
+                <stop offset="100%" stopColor="#693F1C" />
+              </linearGradient>
+            </defs>
+            {/* Outer Crate Frame */}
+            <rect x="6" y="6" width="88" height="88" rx="14" fill="url(#crateWood)" stroke="#4A2B11" strokeWidth="4" />
+            {/* Recessed Inner Planks */}
+            <rect x="18" y="18" width="64" height="64" rx="6" fill="url(#crateInner)" stroke="#5A3516" strokeWidth="2.5" />
+            <line x1="18" y1="39" x2="82" y2="39" stroke="#5A3516" strokeWidth="2.5" />
+            <line x1="18" y1="60" x2="82" y2="60" stroke="#5A3516" strokeWidth="2.5" />
+            {/* Corner Metal/Wood Rivets */}
+            <circle cx="13" cy="13" r="2.5" fill="#E9C75B" />
+            <circle cx="87" cy="13" r="2.5" fill="#E9C75B" />
+            <circle cx="13" cy="87" r="2.5" fill="#E9C75B" />
+            <circle cx="87" cy="87" r="2.5" fill="#E9C75B" />
+            {/* Painted Question Mark or Star */}
+            <text
+              x="50"
+              y="66"
+              textAnchor="middle"
+              fill={type === 'star' ? '#78A94B' : '#E9C75B'}
+              stroke="#3D220C"
+              strokeWidth="2.5"
+              fontSize="44"
+              fontWeight="900"
+              fontFamily="'Fredoka', sans-serif"
+            >
+              {label}
+            </text>
+          </svg>
+        </button>
+      ) : (
+        <div className="flex flex-col items-center justify-center animate-bounce text-center">
+          <div className="w-12 h-12 rounded-full bg-gradient-to-br from-[#FF8C42] via-[#E9C75B] to-[#78A94B] flex items-center justify-center shadow-lg border-2 border-white">
+            <Sparkles className="w-6 h-6 text-[#0D392B]" />
+          </div>
+          <span className="mt-1 px-2 py-0.5 text-xs font-black bg-[#E9C75B] text-[#0D392B] rounded-full shadow">
+            {bonusText}
+          </span>
+        </div>
+      )}
+    </div>
+  );
+};
+
+/**
+ * Custom 3D-Styled Zone Diorama Illustrations (Each of the 6 Zones has a distinct 3D world scene)
+ */
+const ZoneSceneIllustration = ({ sceneType }) => {
+  switch (sceneType) {
+    case 'jungle-gate':
+      // ZONE 01: Tropical Jungle Gate with Info Board, Poster & Tropical Plants
+      return (
+        <svg viewBox="0 0 320 200" className="w-full h-44 sm:h-52 overflow-visible drop-shadow-md">
+          {/* Floating Tropical Island Base */}
+          <path d="M35 155 Q160 135 285 155 L255 186 Q160 198 65 186 Z" fill="#986B43" />
+          <ellipse cx="160" cy="154" rx="126" ry="22" fill="#78A94B" />
+          {/* Stone Archway Pillars */}
+          <rect x="68" y="54" width="26" height="100" rx="8" fill="#B5A996" stroke="#6E6557" strokeWidth="3" />
+          <rect x="226" y="54" width="26" height="100" rx="8" fill="#B5A996" stroke="#6E6557" strokeWidth="3" />
+          {/* Wooden Crossbeam Sign */}
+          <rect x="52" y="34" width="216" height="30" rx="10" fill="#986B43" stroke="#4D331B" strokeWidth="3" />
+          <text x="160" y="54" textAnchor="middle" fill="#F5EBD3" fontSize="14" fontWeight="900" letterSpacing="2">
+            JUNGLE GATE
+          </text>
+          {/* Floating 3D Digital Flyer Poster */}
+          <g className="animate-float-slow">
+            <rect x="122" y="72" width="76" height="72" rx="10" fill="#F5EBD3" stroke="#174D38" strokeWidth="3.5" />
+            <rect x="132" y="82" width="56" height="14" rx="5" fill="#78A94B" />
+            <line x1="132" y1="106" x2="186" y2="106" stroke="#174D38" strokeWidth="4" strokeLinecap="round" />
+            <line x1="132" y1="118" x2="174" y2="118" stroke="#986B43" strokeWidth="4" strokeLinecap="round" />
+            <circle cx="176" cy="130" r="8" fill="#E9C75B" />
+          </g>
+          {/* Lush Tropical Leaves */}
+          <path d="M42 150 Q15 115 55 110 Q65 135 55 152 Z" fill="#174D38" />
+          <path d="M278 150 Q305 115 265 110 Q255 135 265 152 Z" fill="#174D38" />
+          <circle cx="80" cy="150" r="14" fill="#78A94B" />
+          <circle cx="240" cy="150" r="14" fill="#78A94B" />
+        </svg>
+      );
+
+    case 'ancient-temple':
+      // ZONE 02: Ancient Jungle Temple with Glowing Slide Deck & Knowledge Scroll
+      return (
+        <svg viewBox="0 0 320 200" className="w-full h-44 sm:h-52 overflow-visible drop-shadow-md">
+          {/* Stepped Stone Pyramid Temple */}
+          <polygon points="45,175 275,175 250,142 70,142" fill="#8E8371" stroke="#595143" strokeWidth="2.5" />
+          <polygon points="75,142 245,142 222,110 98,110" fill="#A69A86" stroke="#595143" strokeWidth="2.5" />
+          <polygon points="105,110 215,110 195,80 125,80" fill="#BFB39F" stroke="#595143" strokeWidth="2.5" />
+          {/* Temple Sanctum Entrance */}
+          <rect x="136" y="124" width="48" height="51" rx="6" fill="#0D392B" />
+          {/* Floating 3D Presentation Slides */}
+          <g className="animate-float-slow">
+            <rect x="115" y="24" width="90" height="58" rx="10" fill="#F5EBD3" stroke="#E9C75B" strokeWidth="4" />
+            <rect x="125" y="34" width="32" height="24" rx="5" fill="#78A94B" />
+            <line x1="164" y1="38" x2="194" y2="38" stroke="#174D38" strokeWidth="4" strokeLinecap="round" />
+            <line x1="164" y1="48" x2="190" y2="48" stroke="#986B43" strokeWidth="4" strokeLinecap="round" />
+            <line x1="125" y1="68" x2="194" y2="68" stroke="#174D38" strokeWidth="4" strokeLinecap="round" />
+          </g>
+          {/* Golden Sun Disc */}
+          <circle cx="258" cy="48" r="18" fill="#E9C75B" opacity="0.9" />
+          {/* Vines & Foliage */}
+          <path d="M52 175 Q40 150 68 148 Q75 165 65 175 Z" fill="#174D38" />
+          <path d="M268 175 Q280 150 252 148 Q245 165 255 175 Z" fill="#78A94B" />
+        </svg>
+      );
+
+    case 'campfire-camp':
+      // ZONE 03: Forest Clearing Campfire with Chat Bubbles & Log Seats
+      return (
+        <svg viewBox="0 0 320 200" className="w-full h-44 sm:h-52 overflow-visible drop-shadow-md">
+          {/* Forest Meadow Mound */}
+          <ellipse cx="160" cy="164" rx="132" ry="26" fill="#174D38" />
+          <ellipse cx="160" cy="159" rx="118" ry="20" fill="#78A94B" />
+          {/* Wooden Sitting Logs */}
+          <rect x="62" y="138" width="54" height="18" rx="9" fill="#986B43" stroke="#4D331B" strokeWidth="2.5" />
+          <rect x="204" y="138" width="54" height="18" rx="9" fill="#986B43" stroke="#4D331B" strokeWidth="2.5" />
+          {/* Campfire Logs & Animated Flames */}
+          <line x1="138" y1="158" x2="182" y2="144" stroke="#5C3A1D" strokeWidth="9" strokeLinecap="round" />
+          <line x1="182" y1="158" x2="138" y2="144" stroke="#7A4F2B" strokeWidth="9" strokeLinecap="round" />
+          <g className="animate-pulse">
+            <path d="M160 98 C142 122, 142 145, 160 150 C178 145, 178 122, 160 98 Z" fill="#E86F2C" />
+            <path d="M160 112 C150 126, 150 142, 160 146 C170 142, 170 126, 160 112 Z" fill="#E9C75B" />
+          </g>
+          {/* Floating 3D Discussion Bubbles */}
+          <g className="animate-float-slow">
+            <rect x="68" y="42" width="78" height="44" rx="14" fill="#F5EBD3" stroke="#174D38" strokeWidth="3" />
+            <polygon points="94,86 106,86 92,98" fill="#F5EBD3" stroke="#174D38" strokeWidth="2.5" />
+            <circle cx="93" cy="64" r="4.5" fill="#78A94B" />
+            <circle cx="107" cy="64" r="4.5" fill="#E9C75B" />
+            <circle cx="121" cy="64" r="4.5" fill="#986B43" />
+
+            <rect x="176" y="30" width="78" height="42" rx="14" fill="#E9C75B" stroke="#0D392B" strokeWidth="3" />
+            <polygon points="212,72 224,72 226,84" fill="#E9C75B" stroke="#0D392B" strokeWidth="2.5" />
+            <line x1="192" y1="47" x2="238" y2="47" stroke="#0D392B" strokeWidth="4" strokeLinecap="round" />
+            <line x1="192" y1="58" x2="224" y2="58" stroke="#0D392B" strokeWidth="4" strokeLinecap="round" />
+          </g>
+        </svg>
+      );
+
+    case 'first-challenge':
+      // ZONE 04: Pretest Wooden Crate Checkpoint & Question Totem
+      return (
+        <svg viewBox="0 0 320 200" className="w-full h-44 sm:h-52 overflow-visible drop-shadow-md">
+          {/* Adventure Bridge Platform */}
+          <ellipse cx="160" cy="166" rx="125" ry="22" fill="#986B43" />
+          <ellipse cx="160" cy="161" rx="115" ry="17" fill="#78A94B" />
+          {/* Stack of 3D Wooden Question Crates */}
+          <g>
+            {/* Bottom Left Crate */}
+            <rect x="82" y="106" width="54" height="54" rx="10" fill="#B57B45" stroke="#4D3016" strokeWidth="3.5" />
+            <text x="109" y="143" textAnchor="middle" fill="#E9C75B" fontSize="28" fontWeight="900">?</text>
+            {/* Bottom Right Crate */}
+            <rect x="184" y="106" width="54" height="54" rx="10" fill="#B57B45" stroke="#4D3016" strokeWidth="3.5" />
+            <text x="211" y="143" textAnchor="middle" fill="#E9C75B" fontSize="28" fontWeight="900">?</text>
+            {/* Center Hero Glowing Quiz Crate */}
+            <g className="animate-float-slow">
+              <rect x="128" y="46" width="64" height="64" rx="12" fill="#E9C75B" stroke="#174D38" strokeWidth="4" />
+              <text x="160" y="90" textAnchor="middle" fill="#174D38" fontSize="38" fontWeight="900">?</text>
+            </g>
+          </g>
+          {/* Floating Checkmarks & Quiz Sparkles */}
+          <circle cx="88" cy="64" r="14" fill="#174D38" />
+          <path d="M82 64 L86 69 L95 59" fill="none" stroke="#E9C75B" strokeWidth="3" strokeLinecap="round" />
+          <circle cx="234" cy="64" r="14" fill="#78A94B" />
+          <path d="M228 64 L232 69 L241 59" fill="none" stroke="#F5EBD3" strokeWidth="3" strokeLinecap="round" />
+        </svg>
+      );
+
+    case 'final-challenge':
+      // ZONE 05: Posttest Victory Summit Temple & Golden Trophy
+      return (
+        <svg viewBox="0 0 320 200" className="w-full h-44 sm:h-52 overflow-visible drop-shadow-md">
+          {/* Victory Pedestal */}
+          <ellipse cx="160" cy="170" rx="124" ry="20" fill="#174D38" />
+          <rect x="92" y="136" width="136" height="32" rx="10" fill="#986B43" stroke="#4D331B" strokeWidth="3" />
+          <rect x="116" y="112" width="88" height="26" rx="8" fill="#B58356" stroke="#4D331B" strokeWidth="3" />
+          {/* Giant Golden Trophy */}
+          <g className="animate-float-slow">
+            <path d="M134 44 L186 44 L178 82 C175 94, 145 94, 142 82 Z" fill="#E9C75B" stroke="#986B43" strokeWidth="3.5" />
+            <path d="M134 52 C116 52, 116 74, 138 74" fill="none" stroke="#E9C75B" strokeWidth="5" strokeLinecap="round" />
+            <path d="M186 52 C204 52, 204 74, 182 74" fill="none" stroke="#E9C75B" strokeWidth="5" strokeLinecap="round" />
+            <rect x="153" y="88" width="14" height="16" fill="#E9C75B" />
+            <rect x="140" y="102" width="40" height="10" rx="4" fill="#174D38" />
+            {/* Star on Trophy */}
+            <polygon points="160,52 164,61 174,62 166,69 168,78 160,73 152,78 154,69 146,62 156,61" fill="#F5EBD3" />
+          </g>
+          {/* Celebratory Stars */}
+          <circle cx="88" cy="64" r="7" fill="#E9C75B" />
+          <circle cx="232" cy="58" r="8" fill="#78A94B" />
+          <circle cx="220" cy="96" r="5" fill="#E9C75B" />
+        </svg>
+      );
+
+    case 'bonus-game':
+    default:
+      // ZONE 06: Bonus Game Level with Collectible Wumpa Fruits & 3D Game Controller
+      return (
+        <svg viewBox="0 0 320 200" className="w-full h-44 sm:h-52 overflow-visible drop-shadow-md">
+          {/* Floating Bonus Cloud/Island */}
+          <ellipse cx="160" cy="166" rx="124" ry="22" fill="#78A94B" />
+          <ellipse cx="160" cy="160" rx="108" ry="15" fill="#9BCB68" />
+          {/* 3D Cartoon Game Controller */}
+          <g className="animate-float-slow">
+            <rect x="96" y="74" width="128" height="62" rx="30" fill="#F5EBD3" stroke="#174D38" strokeWidth="4" />
+            {/* D-Pad */}
+            <rect x="122" y="94" width="10" height="24" rx="3" fill="#174D38" />
+            <rect x="115" y="101" width="24" height="10" rx="3" fill="#174D38" />
+            {/* Action Buttons */}
+            <circle cx="188" cy="97" r="6" fill="#78A94B" />
+            <circle cx="201" cy="107" r="6" fill="#E9C75B" />
+            <circle cx="175" cy="107" r="6" fill="#D97736" />
+            <circle cx="188" cy="117" r="6" fill="#174D38" />
+          </g>
+          {/* Floating Collectible Tropical Fruits */}
+          <g>
+            <circle cx="72" cy="74" r="18" fill="#FF7F3F" stroke="#174D38" strokeWidth="2.5" />
+            <path d="M72 56 Q80 46 88 54 Q78 60 72 56 Z" fill="#78A94B" />
+            <circle cx="248" cy="70" r="18" fill="#E9C75B" stroke="#174D38" strokeWidth="2.5" />
+            <path d="M248 52 Q240 42 232 50 Q242 56 248 52 Z" fill="#78A94B" />
+            <circle cx="160" cy="36" r="15" fill="#FF7F3F" stroke="#174D38" strokeWidth="2.5" />
+            <path d="M160 21 Q168 12 175 18 Q166 24 160 21 Z" fill="#78A94B" />
+          </g>
+        </svg>
+      );
+  }
+};
+
+/**
+ * Real Scannable QR Code Component using external deterministic high-res QR API + Canvas export
+ * Guarantees 100% camera scannability for every exact URL, plus direct PNG download & ZIP bundling.
+ */
+const getQrImageUrl = (url, size = 320) => {
+  return `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&data=${encodeURIComponent(
+    url
+  )}&bgcolor=FFFFFF&color=0D392B&margin=12&ecc=M`;
+};
+
+const ScannableQRCode = ({ url, alt, size = 180, className = '' }) => {
+  return (
+    <div
+      className={`bg-white p-3 rounded-2xl border-4 border-[#174D38]/20 shadow-inner inline-flex items-center justify-center ${className}`}
+    >
+      <img
+        src={getQrImageUrl(url, 360)}
+        alt={alt}
+        width={size}
+        height={size}
+        crossOrigin="anonymous"
+        className="rounded-lg object-contain block"
+        loading="lazy"
+      />
+    </div>
+  );
+};
+
+/**
+ * Helper: Download a single QR Code as a high-resolution PNG with MEDIXA branded frame
+ */
+const downloadBrandedQrPng = async (zone) => {
+  sfx.playSuccess();
+  try {
+    const qrSrc = getQrImageUrl(zone.url, 500);
+    const response = await fetch(qrSrc);
+    const blob = await response.blob();
+    const imgBitmap = await createImageBitmap(blob);
+
+    const canvas = document.createElement('canvas');
+    canvas.width = 640;
+    canvas.height = 760;
+    const ctx = canvas.getContext('2d');
+
+    // Cream Background Card
+    ctx.fillStyle = '#F5EBD3';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Forest Green Border
+    ctx.strokeStyle = '#174D38';
+    ctx.lineWidth = 18;
+    ctx.strokeRect(18, 18, canvas.width - 36, canvas.height - 36);
+
+    // Top Header Banner
+    ctx.fillStyle = '#174D38';
+    ctx.fillRect(42, 42, canvas.width - 84, 78);
+
+    ctx.fillStyle = '#E9C75B';
+    ctx.font = 'bold 34px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(`MEDIXA • ZONE ${zone.number}`, canvas.width / 2, 92);
+
+    // White QR Backing Box (High Contrast for Instant Scanning)
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(95, 145, 450, 450);
+    ctx.drawImage(imgBitmap, 110, 160, 420, 420);
+
+    // Resource Title & Platform Footer
+    ctx.fillStyle = '#0D392B';
+    ctx.font = 'bold 30px sans-serif';
+    ctx.fillText(zone.type, canvas.width / 2, 646);
+
+    ctx.fillStyle = '#986B43';
+    ctx.font = 'bold 22px sans-serif';
+    ctx.fillText(`${zone.location} (${zone.platform})`, canvas.width / 2, 686);
+
+    canvas.toBlob((outBlob) => {
+      if (!outBlob) return;
+      const downloadUrl = URL.createObjectURL(outBlob);
+      const link = document.createElement('a');
+      link.href = downloadUrl;
+      link.download = zone.qrFilename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(downloadUrl);
+    }, 'image/png');
+  } catch (err) {
+    // Fallback direct download if canvas CORS fails
+    const link = document.createElement('a');
+    link.href = getQrImageUrl(zone.url, 500);
+    link.download = zone.qrFilename;
+    link.target = '_blank';
+    link.click();
+  }
+};
+
+/**
+ * Helper: Build & Download a valid uncompressed ZIP archive containing all 6 QR PNGs
+ * Pure TypeScript/JS CRC32 + ZIP generator (zero external bundler failure risk!)
+ */
+const downloadAllQrCodesAsZip = async (zones, onProgress) => {
+  sfx.playSuccess();
+  onProgress(true);
+
+  const crcTable = new Uint32Array(256);
+  for (let i = 0; i < 256; i++) {
+    let c = i;
+    for (let k = 0; k < 8; k++) {
+      c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    }
+    crcTable[i] = c;
+  }
+
+  const crc32 = (uint8) => {
+    let crc = 0 ^ -1;
+    for (let i = 0; i < uint8.length; i++) {
+      crc = (crc >>> 8) ^ crcTable[(crc ^ uint8[i]) & 0xff];
+    }
+    return (crc ^ -1) >>> 0;
+  };
+
+  try {
+    const files = [];
+    for (const zone of zones) {
+      const res = await fetch(getQrImageUrl(zone.url, 500));
+      const buf = await res.arrayBuffer();
+      files.push({
+        name: zone.qrFilename,
+        data: new Uint8Array(buf)
+      });
+    }
+
+    const encoder = new TextEncoder();
+    const parts = [];
+    const centralDir = [];
+    let offset = 0;
+
+    for (const file of files) {
+      const nameBytes = encoder.encode(file.name);
+      const fileCrc = crc32(file.data);
+      const size = file.data.length;
+
+      // Local File Header
+      const localHeader = new Uint8Array(30 + nameBytes.length);
+      const view = new DataView(localHeader.buffer);
+      view.setUint32(0, 0x04034b50, true);
+      view.setUint16(4, 20, true);
+      view.setUint16(6, 0, true);
+      view.setUint16(8, 0, true); // Store method (uncompressed PNG)
+      view.setUint16(10, 0, true);
+      view.setUint16(12, 0, true);
+      view.setUint32(14, fileCrc, true);
+      view.setUint32(18, size, true);
+      view.setUint32(22, size, true);
+      view.setUint16(26, nameBytes.length, true);
+      view.setUint16(28, 0, true);
+      localHeader.set(nameBytes, 30);
+
+      parts.push(localHeader, file.data);
+
+      // Central Directory Entry
+      const cdEntry = new Uint8Array(46 + nameBytes.length);
+      const cdView = new DataView(cdEntry.buffer);
+      cdView.setUint32(0, 0x02014b50, true);
+      cdView.setUint16(4, 20, true);
+      cdView.setUint16(6, 20, true);
+      cdView.setUint16(8, 0, true);
+      cdView.setUint16(10, 0, true);
+      cdView.setUint16(12, 0, true);
+      cdView.setUint16(14, 0, true);
+      cdView.setUint32(16, fileCrc, true);
+      cdView.setUint32(20, size, true);
+      cdView.setUint32(24, size, true);
+      cdView.setUint16(28, nameBytes.length, true);
+      cdView.setUint16(30, 0, true);
+      cdView.setUint16(32, 0, true);
+      cdView.setUint16(34, 0, true);
+      cdView.setUint16(36, 0, true);
+      cdView.setUint32(38, 0, true);
+      cdView.setUint32(42, offset, true);
+      cdEntry.set(nameBytes, 46);
+
+      centralDir.push(cdEntry);
+      offset += localHeader.length + size;
+    }
+
+    const cdOffset = offset;
+    let cdSize = 0;
+    for (const cd of centralDir) {
+      parts.push(cd);
+      cdSize += cd.length;
+    }
+
+    // End of Central Directory
+    const eocd = new Uint8Array(22);
+    const eocdView = new DataView(eocd.buffer);
+    eocdView.setUint32(0, 0x06054b50, true);
+    eocdView.setUint16(4, 0, true);
+    eocdView.setUint16(6, 0, true);
+    eocdView.setUint16(8, files.length, true);
+    eocdView.setUint16(10, files.length, true);
+    eocdView.setUint32(12, cdSize, true);
+    eocdView.setUint32(16, cdOffset, true);
+    eocdView.setUint16(20, 0, true);
+    parts.push(eocd);
+
+    const zipBlob = new Blob(parts, { type: 'application/zip' });
+    const zipUrl = URL.createObjectURL(zipBlob);
+    const a = document.createElement('a');
+    a.href = zipUrl;
+    a.download = 'MEDIXA_Adventure_QR_Collection.zip';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(zipUrl);
+  } catch (e) {
+    // Fallback: download individually if offline/blocked
+    for (const z of zones) {
+      await downloadBrandedQrPng(z);
+    }
+  } finally {
+    onProgress(false);
+  }
+};
+
+/**
+ * QR Code Modal Dialog
+ */
+const QrCodeModal = ({ zone, onClose, copiedId, onCopy }) => {
+  if (!zone) return null;
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0D392B]/75 backdrop-blur-sm animate-fade-in"
+      onClick={onClose}
+    >
+      <div
+        className="relative w-full max-w-md bg-[#F5EBD3] border-4 border-[#174D38] rounded-[2rem] p-6 sm:p-8 shadow-[0_24px_48px_rgba(13,57,43,0.45)] text-center"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Close Button */}
+        <button
+          type="button"
+          onClick={() => {
+            sfx.playPop();
+            onClose();
+          }}
+          aria-label="Close QR Modal"
+          className="absolute top-4 right-4 w-10 h-10 rounded-full bg-[#174D38] text-[#F5EBD3] hover:bg-[#0D392B] flex items-center justify-center shadow-md transition-transform hover:scale-110 cursor-pointer"
+        >
+          <X className="w-5 h-5" />
+        </button>
+
+        {/* Zone & Platform Badge */}
+        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#78A94B]/25 border border-[#174D38]/30 text-[#174D38] font-extrabold text-xs tracking-wider uppercase mb-2">
+          <span>ZONE {zone.number}</span>
+          <span>•</span>
+          <span>{zone.platform}</span>
+        </div>
+
+        <h3
+          className="text-2xl sm:text-3xl font-black text-[#0D392B] mb-1"
+          style={{ fontFamily: "'Fredoka', sans-serif" }}
+        >
+          {zone.type}
+        </h3>
+        <p className="text-sm font-bold text-[#986B43] mb-5">{zone.location}</p>
+
+        {/* Large Scannable QR Code on Crisp White Background */}
+        <div className="flex justify-center mb-4">
+          <ScannableQRCode url={zone.url} alt={`QR Code for ${zone.type}`} size={220} />
+        </div>
+
+        {/* Exact Destination URL Display */}
+        <div className="bg-white/80 border-2 border-[#986B43]/30 rounded-xl px-3 py-2 mb-5 text-xs font-mono text-[#0D392B] break-all select-all">
+          {zone.url}
+        </div>
+
+        {/* Action Buttons */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button
+            type="button"
+            onClick={() => downloadBrandedQrPng(zone)}
+            className="flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-gradient-to-b from-[#78A94B] to-[#568231] text-white font-black text-sm shadow-[0_5px_0_#174D38] hover:brightness-105 active:translate-y-1 transition-all cursor-pointer"
+          >
+            <Download className="w-4 h-4" />
+            DOWNLOAD PNG
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onCopy(zone)}
+            className="flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-gradient-to-b from-[#E9C75B] to-[#D4AD3B] text-[#0D392B] font-black text-sm shadow-[0_5px_0_#986B43] hover:brightness-105 active:translate-y-1 transition-all cursor-pointer"
+          >
+            {copiedId === zone.id ? (
+              <>
+                <Check className="w-4 h-4 text-[#174D38]" />
+                COPIED!
+              </>
+            ) : (
+              <>
+                <Copy className="w-4 h-4" />
+                COPY LINK
+              </>
+            )}
+          </button>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => {
+            sfx.playPop();
+            onClose();
+          }}
+          className="mt-4 w-full py-2.5 rounded-xl bg-[#0D392B]/10 hover:bg-[#0D392B]/20 text-[#0D392B] font-extrabold text-xs tracking-wider uppercase transition-colors cursor-pointer"
+        >
+          CLOSE
+        </button>
+      </div>
+    </div>
+  );
+};
+
+/**
+ * Main MEDIXA Adventure Learning Platform Application
+ */
+export default function App() {
+  const [loading, setLoading] = useState(true);
+  const [muted, setMuted] = useState(false);
+  const [activeQrZone, setActiveQrZone] = useState(null);
+  const [copiedId, setCopiedId] = useState(null);
+  const [activeCheckpoint, setActiveCheckpoint] = useState('01');
+  const [zipping, setZipping] = useState(false);
+  const [collectedFruits, setCollectedFruits] = useState(0);
+  const [toastMessage, setToastMessage] = useState('');
+
+  // Splash Loading Screen
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setLoading(false);
+    }, 1150);
+    return () => clearTimeout(timer);
+  }, []);
+
+  const showToast = (msg) => {
+    setToastMessage(msg);
+    setTimeout(() => setToastMessage(''), 2800);
+  };
+
+  const toggleMute = () => {
+    const next = !muted;
+    setMuted(next);
+    sfx.muted = next;
+    if (!next) {
+      sfx.playPop();
+    }
+  };
+
+  const handleCopyLink = async (zone) => {
+    sfx.playPop();
+    try {
+      await navigator.clipboard.writeText(zone.url);
+      setCopiedId(zone.id);
+      showToast(`Link copied: ${zone.location}`);
+      setTimeout(() => setCopiedId(null), 2200);
+    } catch (e) {
+      // Fallback textarea copy
+      const el = document.createElement('textarea');
+      el.value = zone.url;
+      document.body.appendChild(el);
+      el.select();
+      document.execCommand('copy');
+      document.body.removeChild(el);
+      setCopiedId(zone.id);
+      showToast(`Link copied: ${zone.location}`);
+      setTimeout(() => setCopiedId(null), 2200);
+    }
+  };
+
+  const scrollToSection = (id) => {
+    sfx.playPop();
+    const target = document.getElementById(id);
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
+  const handleCollectFloatingFruit = () => {
+    sfx.playCollectFruit();
+    setCollectedFruits((prev) => prev + 1);
+    showToast('Bonus Tropical Fruit Collected! +1');
+  };
+
+  return (
+    <div
+      id="top-home"
+      className="min-h-screen bg-[#F5EBD3] text-[#0D392B] overflow-x-hidden selection:bg-[#78A94B] selection:text-white relative"
+      style={{ fontFamily: "'Nunito', 'Segoe UI', sans-serif" }}
+    >
+      {/* Google Fonts & Custom 3D Cartoon Keyframe Animations */}
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@600;700;800;900&display=swap');
+
+        @keyframes mascotIdle {
+          0%, 100% { transform: translateY(0px) scaleY(1); }
+          50% { transform: translateY(-7px) scaleY(1.02); }
+        }
+        @keyframes mascotBounce {
+          0%, 100% { transform: translateY(0px) rotate(0deg); }
+          40% { transform: translateY(-12px) rotate(-2deg); }
+          70% { transform: translateY(-4px) rotate(2deg); }
+        }
+        @keyframes mascotJump {
+          0%, 100% { transform: translateY(0px) scale(1); }
+          50% { transform: translateY(-16px) scale(1.04); }
+        }
+        @keyframes mascotRun {
+          0%, 100% { transform: translateY(0px) rotate(-3deg); }
+          50% { transform: translateY(-9px) rotate(4deg); }
+        }
+        @keyframes mascotSway {
+          0%, 100% { transform: rotate(-2.5deg); }
+          50% { transform: rotate(2.5deg); }
+        }
+        @keyframes tailWag {
+          0%, 100% { transform: rotate(-6deg); }
+          50% { transform: rotate(8deg); }
+        }
+        @keyframes armWave {
+          0%, 100% { transform: rotate(0deg); }
+          50% { transform: rotate(-16deg); }
+        }
+        @keyframes floatSlow {
+          0%, 100% { transform: translateY(0px); }
+          50% { transform: translateY(-9px); }
+        }
+        @keyframes leafDrift {
+          0% { transform: translateY(-30px) translateX(0px) rotate(0deg); opacity: 0; }
+          15% { opacity: 0.85; }
+          85% { opacity: 0.85; }
+          100% { transform: translateY(95vh) translateX(65px) rotate(320deg); opacity: 0; }
+        }
+        @keyframes waterfallFlow {
+          0% { stroke-dashoffset: 0; }
+          100% { stroke-dashoffset: -48; }
+        }
+
+        .animate-mascot-idle { animation: mascotIdle 3.2s ease-in-out infinite; }
+        .animate-mascot-bounce { animation: mascotBounce 2.4s ease-in-out infinite; }
+        .animate-mascot-jump { animation: mascotJump 1.9s ease-in-out infinite; }
+        .animate-mascot-run { animation: mascotRun 1.1s ease-in-out infinite; }
+        .animate-mascot-sway { animation: mascotSway 3.5s ease-in-out infinite; }
+        .animate-tail-wag { animation: tailWag 2.1s ease-in-out infinite; }
+        .animate-arm-wave { animation: armWave 1.4s ease-in-out infinite; }
+        .animate-float-slow { animation: floatSlow 3.6s ease-in-out infinite; }
+        .animate-waterfall { animation: waterfallFlow 1.4s linear infinite; }
+      `}</style>
+
+      {/* Loading Screen with MEDIXA Logo */}
+      {loading && (
+        <div className="fixed inset-0 z-50 bg-[#F5EBD3] flex flex-col items-center justify-center p-6 transition-opacity duration-500">
+          <div className="animate-bounce mb-6">
+            <MedixaLogo size="lg" />
+          </div>
+          <div className="w-64 h-4 bg-[#0D392B]/15 rounded-full overflow-hidden p-1 border border-[#174D38]/30">
+            <div className="h-full bg-gradient-to-r from-[#78A94B] via-[#E9C75B] to-[#174D38] rounded-full w-full animate-pulse" />
+          </div>
+          <p className="mt-3 text-sm font-extrabold tracking-widest uppercase text-[#174D38]">
+            Loading Tropical Adventure World...
+          </p>
+        </div>
+      )}
+
+      {/* Ambient Floating Tropical Leaves Layer */}
+      <div className="pointer-events-none fixed inset-0 z-10 overflow-hidden" aria-hidden="true">
+        {[
+          { left: '6%', delay: '0s', duration: '14s', scale: 0.9 },
+          { left: '24%', delay: '4s', duration: '17s', scale: 1.1 },
+          { left: '48%', delay: '2s', duration: '15s', scale: 0.8 },
+          { left: '72%', delay: '6s', duration: '18s', scale: 1.05 },
+          { left: '89%', delay: '1s', duration: '13s', scale: 0.95 }
+        ].map((leaf, i) => (
+          <div
+            key={i}
+            className="absolute -top-10"
+            style={{
+              left: leaf.left,
+              animation: `leafDrift ${leaf.duration} linear ${leaf.delay} infinite`
+            }}
+          >
+            <svg width={32 * leaf.scale} height={22 * leaf.scale} viewBox="0 0 40 26">
+              <path
+                d="M2 14 Q18 0 38 12 Q20 26 2 14 Z"
+                fill={i % 2 === 0 ? '#78A94B' : '#174D38'}
+                opacity="0.65"
+              />
+              <path d="M5 14 Q20 12 34 12" stroke="#E9C75B" strokeWidth="1.5" fill="none" />
+            </svg>
+          </div>
+        ))}
+      </div>
+
+      {/* Toast Notification Banner */}
+      {toastMessage && (
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-[#0D392B] text-[#F5EBD3] px-5 py-3 rounded-2xl border-2 border-[#E9C75B] shadow-2xl font-extrabold text-sm flex items-center gap-2.5 animate-bounce">
+          <Sparkles className="w-4 h-4 text-[#E9C75B]" />
+          <span>{toastMessage}</span>
+        </div>
+      )}
+
+      {/* Top Game HUD Navigation Bar */}
+      <header className="sticky top-0 z-40 bg-[#F5EBD3]/90 backdrop-blur-md border-b-2 border-[#986B43]/25">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 py-2.5 flex items-center justify-between gap-4">
+          <a
+            href="#top-home"
+            onClick={(e) => {
+              e.preventDefault();
+              scrollToSection('top-home');
+            }}
+            className="focus:outline-none"
+          >
+            <MedixaLogo size="sm" />
+          </a>
+
+          {/* Navigation Pills */}
+          <nav className="hidden md:flex items-center gap-2 bg-[#0D392B]/8 p-1.5 rounded-2xl border border-[#174D38]/15">
+            {[
+              { label: 'About', target: 'about-medixa' },
+              { label: '6 Adventure Zones', target: 'adventure-zones' },
+              { label: 'Journey Map', target: 'adventure-map' },
+              { label: 'QR Collection', target: 'qr-collection' }
+            ].map((item) => (
+              <button
+                key={item.target}
+                type="button"
+                onClick={() => scrollToSection(item.target)}
+                className="px-3.5 py-1.5 rounded-xl text-sm font-extrabold text-[#0D392B] hover:bg-[#174D38] hover:text-[#F5EBD3] transition-all cursor-pointer"
+              >
+                {item.label}
+              </button>
+            ))}
+          </nav>
+
+          {/* Right Game HUD Controls: Collectible Fruit Counter + Sound Mute Toggle */}
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={handleCollectFloatingFruit}
+              title="Collect Tropical Fruit!"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-[#E9C75B]/45 border-2 border-[#986B43]/40 text-[#0D392B] font-black text-xs sm:text-sm hover:scale-105 transition-transform cursor-pointer"
+            >
+              <span className="text-base">🥭</span>
+              <span>{collectedFruits}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={toggleMute}
+              aria-label={muted ? 'Unmute Sound Effects' : 'Mute Sound Effects'}
+              title={muted ? 'Unmute Sound Effects' : 'Mute Sound Effects'}
+              className="w-10 h-10 rounded-2xl bg-[#174D38] text-[#F5EBD3] hover:bg-[#0D392B] flex items-center justify-center shadow-[0_3px_0_#0D392B] active:translate-y-0.5 transition-all cursor-pointer"
+            >
+              {muted ? <VolumeX className="w-5 h-5 text-[#E9C75B]" /> : <Volume2 className="w-5 h-5" />}
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* =====================================================================
+          SECTION 2: HOMEPAGE — ENTER THE MEDIXA WORLD (3D Game Opening Screen)
+          ===================================================================== */}
+      <section className="relative pt-8 pb-20 sm:pt-12 sm:pb-28 overflow-hidden">
+        {/* Background Tropical Sunlight Glow & Rolling 3D Jungle Hills */}
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background:
+              'radial-gradient(circle at 72% 35%, rgba(233, 199, 91, 0.32) 0%, rgba(120, 169, 75, 0.12) 45%, rgba(245, 235, 211, 0) 75%)'
+          }}
+        />
+
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-20">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+            {/* Left Column: Brand Emblem, Headline & Game Start Buttons */}
+            <div className="lg:col-span-7 flex flex-col items-start text-left">
+              <div className="mb-5">
+                <MedixaLogo size="lg" showTagline={true} />
+              </div>
+
+              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#174D38] text-[#E9C75B] font-extrabold text-xs sm:text-sm tracking-wider uppercase mb-4 shadow-md">
+                <Compass className="w-4 h-4 animate-spin" style={{ animationDuration: '9s' }} />
+                <span>A World of Learning Adventure</span>
+              </div>
+
+              <h1
+                className="text-4xl sm:text-5xl md:text-6xl font-black text-[#0D392B] leading-[1.08] tracking-tight mb-5"
+                style={{
+                  fontFamily: "'Fredoka', sans-serif",
+                  textShadow: '0 3px 0 rgba(255,255,255,0.75)'
+                }}
+              >
+                READY FOR A NEW{' '}
+                <span className="text-[#174D38] underline decoration-[#E9C75B] decoration-8 underline-offset-4">
+                  LEARNING ADVENTURE?
+                </span>
+              </h1>
+
+              <p className="text-base sm:text-lg md:text-xl font-bold text-[#174D38]/90 max-w-2xl leading-relaxed mb-8">
+                Explore new worlds, discover learning resources, interact with ideas, and unlock your knowledge with MEDIXA.
+              </p>
+
+              {/* Primary CTA Buttons */}
+              <div className="flex flex-wrap items-center gap-4 w-full sm:w-auto">
+                <button
+                  type="button"
+                  onClick={() => scrollToSection('adventure-zones')}
+                  className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-3 px-8 py-4 rounded-2xl bg-gradient-to-b from-[#78A94B] to-[#527D2E] text-white font-black text-base sm:text-lg tracking-wide shadow-[0_7px_0_#174D38,0_14px_24px_rgba(13,57,43,0.28)] hover:brightness-105 active:translate-y-1.5 active:shadow-[0_2px_0_#174D38] transition-all cursor-pointer"
+                >
+                  <Gamepad2 className="w-6 h-6" />
+                  <span>START ADVENTURE</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => scrollToSection('about-medixa')}
+                  className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-2xl bg-gradient-to-b from-[#E9C75B] to-[#D4AD3B] text-[#0D392B] font-black text-base sm:text-lg tracking-wide border-2 border-[#986B43]/50 shadow-[0_7px_0_#986B43,0_12px_20px_rgba(152,107,67,0.22)] hover:brightness-105 active:translate-y-1.5 active:shadow-[0_2px_0_#986B43] transition-all cursor-pointer"
+                >
+                  <Compass className="w-5 h-5" />
+                  <span>DISCOVER MEDIXA</span>
+                </button>
+              </div>
+
+              {/* Interactive Mini Wooden Crate Playground Strip */}
+              <div className="mt-9 flex items-center gap-4 bg-white/55 backdrop-blur-sm px-4 py-3 rounded-2xl border-2 border-[#986B43]/30">
+                <InteractiveWoodenCrate label="?" bonusText="+50 XP!" />
+                <div>
+                  <p className="text-xs font-black uppercase tracking-wider text-[#986B43]">
+                    Interactive Adventure Tip
+                  </p>
+                  <p className="text-sm font-extrabold text-[#0D392B]">
+                    Tap any wooden crate or floating fruit to collect bonus adventure points!
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Right Column: 3D Tropical Floating Island Diorama with Waterfall, Ancient Pillars & MEDIXA Mascot */}
+            <div className="lg:col-span-5 relative flex items-center justify-center">
+              <div className="relative w-full max-w-md mx-auto">
+                {/* Floating Collectible Fruit Top-Left */}
+                <button
+                  type="button"
+                  onClick={handleCollectFloatingFruit}
+                  title="Collect Tropical Fruit!"
+                  className="absolute -top-4 left-4 z-30 w-14 h-14 rounded-full bg-gradient-to-br from-[#FF8C42] to-[#E9C75B] border-4 border-white shadow-lg flex items-center justify-center text-2xl animate-float-slow hover:scale-115 transition-transform cursor-pointer"
+                >
+                  🥭
+                </button>
+
+                {/* Floating Golden Star Top-Right */}
+                <div
+                  className="absolute top-6 right-4 z-30 w-12 h-12 rounded-2xl bg-[#E9C75B] border-3 border-[#986B43] shadow-lg flex items-center justify-center animate-float-slow"
+                  style={{ animationDelay: '1.2s' }}
+                >
+                  <Star className="w-6 h-6 text-[#174D38] fill-[#174D38]" />
+                </div>
+
+                {/* Main MEDIXA Mascot Standing Heroically on the Tropical Island */}
+                <div className="relative z-20 flex justify-center -mb-14 sm:-mb-16">
+                  <MedixaMascot pose="waving" className="w-56 h-60 sm:w-64 sm:h-68" />
+                </div>
+
+                {/* 3D Cartoon Tropical Floating Island Pedestal with Waterfall & Foliage */}
+                <svg viewBox="0 0 420 230" className="w-full h-auto drop-shadow-[0_22px_28px_rgba(13,57,43,0.32)]">
+                  <defs>
+                    <linearGradient id="islandEarth" x1="0%" y1="0%" x2="0%" y2="100%">
+                      <stop offset="0%" stopColor="#A67449" />
+                      <stop offset="65%" stopColor="#7C512D" />
+                      <stop offset="100%" stopColor="#4F3219" />
+                    </linearGradient>
+                    <linearGradient id="islandGrass" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stopColor="#65963B" />
+                      <stop offset="50%" stopColor="#86BA56" />
+                      <stop offset="100%" stopColor="#5D8C34" />
+                    </linearGradient>
+                    <linearGradient id="waterfallBlue" x1="0%" y1="0%" x2="0%" y2="100%">
+                      <stop offset="0%" stopColor="#A7F3D0" />
+                      <stop offset="55%" stopColor="#38BDF8" />
+                      <stop offset="100%" stopColor="#0284C7" stopOpacity="0.85" />
+                    </linearGradient>
+                  </defs>
+
+                  {/* Floating Island Rocky Underbelly */}
+                  <path
+                    d="M42 96 L378 96 L336 168 L268 202 L210 222 L145 198 L82 165 Z"
+                    fill="url(#islandEarth)"
+                  />
+                  {/* Faceted 3D Rock Shading */}
+                  <polygon points="210,96 378,96 336,168 210,222" fill="#5A391E" opacity="0.35" />
+
+                  {/* Lush Grass Top Rim */}
+                  <ellipse cx="210" cy="92" rx="174" ry="38" fill="#174D38" />
+                  <ellipse cx="210" cy="86" rx="172" ry="35" fill="url(#islandGrass)" />
+
+                  {/* Cascading Waterfall Flowing Off the Right Edge */}
+                  <path
+                    d="M276 92 C294 94, 304 114, 304 148 L304 214 L268 214 L268 148 C268 118, 260 100, 246 95 Z"
+                    fill="url(#waterfallBlue)"
+                  />
+                  <line
+                    x1="280"
+                    y1="102"
+                    x2="280"
+                    y2="210"
+                    stroke="#FFFFFF"
+                    strokeWidth="3.5"
+                    strokeDasharray="12 12"
+                    className="animate-waterfall"
+                    opacity="0.8"
+                  />
+                  <line
+                    x1="293"
+                    y1="110"
+                    x2="293"
+                    y2="210"
+                    stroke="#FFFFFF"
+                    strokeWidth="2.5"
+                    strokeDasharray="8 16"
+                    className="animate-waterfall"
+                    opacity="0.7"
+                  />
+                  {/* Waterfall Splash Foam */}
+                  <circle cx="272" cy="212" r="10" fill="#FFFFFF" opacity="0.85" />
+                  <circle cx="288" cy="215" r="12" fill="#FFFFFF" opacity="0.9" />
+                  <circle cx="303" cy="211" r="9" fill="#FFFFFF" opacity="0.8" />
+
+                  {/* 3D Cartoon Tropical Bushes & Palms on Island Edges */}
+                  <g>
+                    <circle cx="72" cy="80" r="24" fill="#174D38" />
+                    <circle cx="94" cy="86" r="18" fill="#78A94B" />
+                    <path d="M54 84 Q24 52 62 46 Q74 68 62 84 Z" fill="#2F7A4D" />
+                    <path d="M335 78 Q372 44 334 38 Q320 62 332 78 Z" fill="#174D38" />
+                    <circle cx="332" cy="84" r="20" fill="#78A94B" />
+                  </g>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* =====================================================================
+          SECTION 3: ABOUT MEDIXA — GET TO KNOW MEDIXA
+          ===================================================================== */}
+      <section id="about-medixa" className="py-16 sm:py-24 bg-[#174D38] text-[#F5EBD3] relative rounded-t-[2.75rem] rounded-b-[2.75rem] shadow-[0_0_40px_rgba(13,57,43,0.25)]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center mb-14">
+            <div className="lg:col-span-8">
+              <span className="inline-block px-4 py-1.5 rounded-full bg-[#E9C75B] text-[#0D392B] font-black text-xs tracking-widest uppercase mb-4">
+                PLATFORM IDENTITY
+              </span>
+              <h2
+                className="text-3xl sm:text-4xl md:text-5xl font-black text-[#F5EBD3] mb-5"
+                style={{ fontFamily: "'Fredoka', sans-serif" }}
+              >
+                GET TO KNOW MEDIXA.
+              </h2>
+              <p className="text-base sm:text-lg text-[#F5EBD3]/90 font-semibold leading-relaxed max-w-3xl">
+                MEDIXA merupakan platform media pembelajaran digital yang mengintegrasikan berbagai sumber belajar dalam satu ruang yang mudah diakses. Melalui pengalaman interaktif dan menyenangkan, MEDIXA mengajak pengguna untuk menjelajahi materi, berdiskusi, bermain, dan mengevaluasi pemahaman.
+              </p>
+            </div>
+
+            <div className="lg:col-span-4 flex justify-center">
+              <div className="bg-[#0D392B] p-6 rounded-[2rem] border-4 border-[#78A94B]/40 flex flex-col items-center text-center shadow-xl">
+                <MedixaMascot pose="exploring" className="w-36 h-40" />
+                <p className="mt-2 text-xs font-black uppercase tracking-wider text-[#E9C75B]">
+                  Your Adventure Guide
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Three Core Values with Distinct 3D Cartoon Illustrations */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
+            {/* Value 1: EXPLORE */}
+            <div className="bg-[#F5EBD3] text-[#0D392B] rounded-[2rem] p-7 border-4 border-[#78A94B] shadow-[0_10px_0_#0D392B] hover:-translate-y-2 transition-transform duration-300">
+              <div className="w-20 h-20 rounded-2xl bg-[#78A94B]/20 border-2 border-[#78A94B] flex items-center justify-center mb-5">
+                <svg viewBox="0 0 80 80" className="w-14 h-14">
+                  <circle cx="40" cy="40" r="30" fill="#E9C75B" stroke="#986B43" strokeWidth="4" />
+                  <circle cx="40" cy="40" r="22" fill="#F5EBD3" />
+                  <polygon points="40,20 47,40 40,60 33,40" fill="#174D38" />
+                  <polygon points="40,20 47,40 40,40" fill="#D97736" />
+                  <circle cx="40" cy="40" r="4" fill="#E9C75B" />
+                </svg>
+              </div>
+              <h3 className="text-2xl font-black text-[#174D38] mb-2" style={{ fontFamily: "'Fredoka', sans-serif" }}>
+                EXPLORE
+              </h3>
+              <p className="font-bold text-[#0D392B]/85 leading-relaxed">
+                Jelajahi berbagai media pembelajaran yang dikemas dalam zona pulau petualangan yang terstruktur dan menarik.
+              </p>
+            </div>
+
+            {/* Value 2: INTERACT */}
+            <div className="bg-[#F5EBD3] text-[#0D392B] rounded-[2rem] p-7 border-4 border-[#E9C75B] shadow-[0_10px_0_#0D392B] hover:-translate-y-2 transition-transform duration-300">
+              <div className="w-20 h-20 rounded-2xl bg-[#E9C75B]/30 border-2 border-[#986B43] flex items-center justify-center mb-5">
+                <svg viewBox="0 0 80 80" className="w-14 h-14">
+                  <rect x="10" y="16" width="42" height="30" rx="10" fill="#78A94B" stroke="#174D38" strokeWidth="3" />
+                  <polygon points="22,46 32,46 20,56" fill="#78A94B" />
+                  <rect x="30" y="34" width="40" height="28" rx="10" fill="#E9C75B" stroke="#986B43" strokeWidth="3" />
+                  <circle cx="43" cy="48" r="3" fill="#0D392B" />
+                  <circle cx="51" cy="48" r="3" fill="#0D392B" />
+                  <circle cx="59" cy="48" r="3" fill="#0D392B" />
+                </svg>
+              </div>
+              <h3 className="text-2xl font-black text-[#986B43] mb-2" style={{ fontFamily: "'Fredoka', sans-serif" }}>
+                INTERACT
+              </h3>
+              <p className="font-bold text-[#0D392B]/85 leading-relaxed">
+                Terlibat dalam diskusi dan aktivitas kolaboratif untuk bertukar gagasan dan memperdalam pemahaman bersama.
+              </p>
+            </div>
+
+            {/* Value 3: DISCOVER */}
+            <div className="bg-[#F5EBD3] text-[#0D392B] rounded-[2rem] p-7 border-4 border-[#986B43] shadow-[0_10px_0_#0D392B] hover:-translate-y-2 transition-transform duration-300">
+              <div className="w-20 h-20 rounded-2xl bg-[#986B43]/20 border-2 border-[#986B43] flex items-center justify-center mb-5">
+                <svg viewBox="0 0 80 80" className="w-14 h-14">
+                  <rect x="16" y="34" width="48" height="32" rx="8" fill="#986B43" stroke="#4D331B" strokeWidth="3" />
+                  <path d="M16 36 L40 20 L64 36 Z" fill="#E9C75B" stroke="#4D331B" strokeWidth="3" />
+                  <polygon points="40,10 43,18 51,18 45,23 47,31 40,26 33,31 35,23 29,18 37,18" fill="#78A94B" />
+                </svg>
+              </div>
+              <h3 className="text-2xl font-black text-[#0D392B] mb-2" style={{ fontFamily: "'Fredoka', sans-serif" }}>
+                DISCOVER
+              </h3>
+              <p className="font-bold text-[#0D392B]/85 leading-relaxed">
+                Temukan pengetahuan dan pengalaman baru melalui tantangan kuis, evaluasi, serta permainan edukatif interaktif.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* =====================================================================
+          SECTION 4 & 5: LEARNING RESOURCE CENTER — SIX ADVENTURE ZONES
+          Asymmetric, layered 3D adventure island cards with distinct dioramas
+          ===================================================================== */}
+      <section id="adventure-zones" className="py-20 sm:py-28 relative">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          {/* Section Header */}
+          <div className="text-center max-w-3xl mx-auto mb-16">
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#78A94B]/25 border-2 border-[#174D38]/30 text-[#174D38] font-black text-xs tracking-widest uppercase mb-3">
+              <MapPin className="w-4 h-4" />
+              <span>LEARNING RESOURCE CENTER</span>
+            </div>
+            <h2
+              className="text-3xl sm:text-5xl font-black text-[#0D392B] mb-4"
+              style={{ fontFamily: "'Fredoka', sans-serif" }}
+            >
+              SIX ADVENTURE ZONES
+            </h2>
+            <p className="text-base sm:text-lg font-bold text-[#174D38]/85">
+              Choose any destination on MEDIXA Island! Every learning zone is unlocked and ready to explore directly.
+            </p>
+          </div>
+
+          {/* Asymmetric Adventure World Grid (Varied spans, elevations & layered 3D scenes) */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 items-stretch">
+            {LEARNING_ZONES.map((zone, index) => {
+              // Asymmetric layout sizing so the 6 zones never look like monotonous uniform cards
+              const colSpans = [
+                'lg:col-span-7', // Zone 01: Jungle Gate (Wide Entrance Landmark)
+                'lg:col-span-5', // Zone 02: Ancient Temple
+                'lg:col-span-5', // Zone 03: Campfire Camp
+                'lg:col-span-7', // Zone 04: First Challenge (Wide Crate Arena)
+                'lg:col-span-6', // Zone 05: Final Challenge
+                'lg:col-span-6'  // Zone 06: Bonus Game Zone
+              ];
+
+              const cardOffsets = [
+                'lg:mt-0',
+                'lg:mt-6',
+                'lg:mt-0',
+                'lg:mt-4',
+                'lg:mt-0',
+                'lg:mt-6'
+              ];
+
+              return (
+                <article
+                  key={zone.id}
+                  id={zone.id}
+                  className={`${colSpans[index]} ${cardOffsets[index]} group relative bg-white/85 backdrop-blur-sm rounded-[2.25rem] p-6 sm:p-8 border-4 transition-all duration-300 hover:-translate-y-2 flex flex-col justify-between`}
+                  style={{
+                    borderColor: zone.themeColor,
+                    boxShadow: `0 12px 0 ${zone.accentColor}, 0 22px 34px rgba(13, 57, 43, 0.16)`
+                  }}
+                >
+                  {/* Top Zone Number & Platform Badges */}
+                  <div>
+                    <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+                      <div className="flex items-center gap-2">
+                        <span
+                          className="px-3.5 py-1 rounded-xl font-black text-xs tracking-wider text-white shadow-sm"
+                          style={{ backgroundColor: zone.accentColor }}
+                        >
+                          ZONE {zone.number}
+                        </span>
+                        <span
+                          className="px-3 py-1 rounded-xl font-black text-xs tracking-wider uppercase"
+                          style={{
+                            backgroundColor: `${zone.themeColor}28`,
+                            color: '#0D392B'
+                          }}
+                        >
+                          {zone.label}
+                        </span>
+                      </div>
+
+                      <span className="px-3 py-1 rounded-full bg-[#F5EBD3] border border-[#986B43]/40 text-xs font-extrabold text-[#986B43]">
+                        Platform: {zone.platform}
+                      </span>
+                    </div>
+
+                    {/* 3D Environment Illustration + Mini Guide Mascot */}
+                    <div className="relative bg-gradient-to-b from-[#F5EBD3] to-[#E9DFC4] rounded-3xl p-4 mb-6 border-2 border-[#986B43]/25 overflow-hidden">
+                      <ZoneSceneIllustration sceneType={zone.sceneType} />
+                      {/* Mini Mascot Guide Perched in Corner */}
+                      <div className="hidden sm:block absolute bottom-1 right-2 w-20 h-24 pointer-events-none opacity-95 group-hover:scale-110 transition-transform">
+                        <MedixaMascot pose={zone.mascotPose} className="w-full h-full" interactive={false} />
+                      </div>
+                    </div>
+
+                    {/* Zone Location & Resource Title */}
+                    <p
+                      className="text-xs sm:text-sm font-black tracking-widest uppercase mb-1"
+                      style={{ color: zone.accentColor }}
+                    >
+                      {zone.type}
+                    </p>
+                    <h3
+                      className="text-2xl sm:text-3xl font-black text-[#0D392B] mb-3"
+                      style={{ fontFamily: "'Fredoka', sans-serif" }}
+                    >
+                      {zone.location}
+                    </h3>
+                    <p className="text-sm sm:text-base font-bold text-[#174D38]/90 leading-relaxed mb-6">
+                      {zone.description}
+                    </p>
+                  </div>
+
+                  {/* Interactive Action Buttons: Primary External Link, VIEW QR CODE, COPY LINK */}
+                  <div className="pt-4 border-t-2 border-[#F5EBD3] flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3">
+                    <a
+                      href={zone.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => sfx.playSuccess()}
+                      className="flex-1 min-w-[165px] inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl text-white font-black text-sm tracking-wide shadow-[0_5px_0_#0D392B] hover:brightness-110 active:translate-y-1 transition-all"
+                      style={{
+                        background: `linear-gradient(180deg, ${zone.themeColor} 0%, ${zone.accentColor} 100%)`
+                      }}
+                    >
+                      <span>{zone.primaryBtn}</span>
+                      <ExternalLink className="w-4 h-4" />
+                    </a>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        sfx.playPop();
+                        setActiveQrZone(zone);
+                      }}
+                      className="inline-flex items-center justify-center gap-2 px-4 py-3.5 rounded-2xl bg-[#F5EBD3] hover:bg-[#E9C75B] text-[#0D392B] font-black text-xs sm:text-sm border-2 border-[#174D38]/30 shadow-[0_4px_0_#986B43] active:translate-y-1 transition-all cursor-pointer"
+                    >
+                      <QrCode className="w-4 h-4 text-[#174D38]" />
+                      <span>VIEW QR CODE</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => handleCopyLink(zone)}
+                      className="inline-flex items-center justify-center gap-2 px-4 py-3.5 rounded-2xl bg-white hover:bg-[#F5EBD3] text-[#174D38] font-black text-xs sm:text-sm border-2 border-[#174D38]/25 shadow-[0_4px_0_#174D38]/40 active:translate-y-1 transition-all cursor-pointer"
+                    >
+                      {copiedId === zone.id ? (
+                        <>
+                          <Check className="w-4 h-4 text-[#78A94B]" />
+                          <span>COPIED</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="w-4 h-4" />
+                          <span>COPY LINK</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* =====================================================================
+          SECTION 6: LEARNING JOURNEY — INTERACTIVE ADVENTURE WORLD MAP
+          5 Checkpoints connected by winding tropical paths & wooden bridges
+          ===================================================================== */}
+      <section id="adventure-map" className="py-20 sm:py-28 bg-[#0D392B] text-[#F5EBD3] rounded-[2.75rem] mx-2 sm:mx-6 shadow-2xl relative overflow-hidden">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+          <div className="text-center max-w-3xl mx-auto mb-12">
+            <span className="inline-block px-4 py-1.5 rounded-full bg-[#E9C75B] text-[#0D392B] font-black text-xs tracking-widest uppercase mb-3">
+              ADVENTURE WORLD MAP
+            </span>
+            <h2
+              className="text-3xl sm:text-5xl font-black text-[#F5EBD3] mb-3"
+              style={{ fontFamily: "'Fredoka', sans-serif" }}
+            >
+              YOUR LEARNING JOURNEY
+            </h2>
+            <p className="text-sm sm:text-base font-bold text-[#F5EBD3]/80">
+              Click any island checkpoint along the wooden bridge trail to jump straight to that zone! (All checkpoints are freely accessible.)
+            </p>
+          </div>
+
+          {/* Interactive SVG Adventure World Map (Desktop & Tablet) + Responsive Step Cards */}
+          <div className="bg-[#174D38] border-4 border-[#78A94B]/50 rounded-[2.25rem] p-4 sm:p-8 shadow-inner">
+            <div className="relative w-full overflow-x-auto pb-4">
+              <div className="min-w-[680px] relative">
+                <svg viewBox="0 0 1000 420" className="w-full h-auto select-none">
+                  {/* Tropical Lagoon Water Ripples */}
+                  <rect x="0" y="0" width="1000" height="420" rx="28" fill="#134634" />
+                  <ellipse cx="140" cy="310" rx="105" ry="52" fill="#78A94B" opacity="0.28" />
+                  <ellipse cx="330" cy="185" rx="95" ry="48" fill="#78A94B" opacity="0.28" />
+                  <ellipse cx="530" cy="285" rx="110" ry="55" fill="#78A94B" opacity="0.28" />
+                  <ellipse cx="720" cy="155" rx="95" ry="48" fill="#78A94B" opacity="0.28" />
+                  <ellipse cx="885" cy="265" rx="105" ry="54" fill="#E9C75B" opacity="0.24" />
+
+                  {/* Winding Dotted Adventure Trail */}
+                  <path
+                    d="M 140 302 Q 230 290, 330 180 T 530 278 T 720 148 T 885 260"
+                    fill="none"
+                    stroke="#E9C75B"
+                    strokeWidth="10"
+                    strokeDasharray="16 14"
+                    strokeLinecap="round"
+                  />
+
+                  {/* Wooden Bridge Planks Crossing Between Islands */}
+                  <g stroke="#986B43" strokeWidth="7" strokeLinecap="round">
+                    <line x1="222" y1="242" x2="244" y2="256" />
+                    <line x1="234" y1="228" x2="256" y2="242" />
+                    <line x1="246" y1="214" x2="268" y2="228" />
+
+                    <line x1="422" y1="220" x2="404" y2="236" />
+                    <line x1="436" y1="234" x2="418" y2="250" />
+                    <line x1="450" y1="248" x2="432" y2="264" />
+
+                    <line x1="615" y1="216" x2="635" y2="230" />
+                    <line x1="628" y1="202" x2="648" y2="216" />
+                    <line x1="641" y1="188" x2="661" y2="202" />
+                  </g>
+
+                  {/* 5 Interactive Checkpoint Islands */}
+                  {JOURNEY_CHECKPOINTS.map((cp) => {
+                    const cx = cp.x * 10;
+                    const cy = cp.y * 4.2;
+                    const isSelected = activeCheckpoint === cp.step;
+
+                    return (
+                      <g
+                        key={cp.step}
+                        onClick={() => {
+                          setActiveCheckpoint(cp.step);
+                          scrollToSection(cp.targetId);
+                        }}
+                        className="cursor-pointer group"
+                      >
+                        {/* Island Base */}
+                        <ellipse cx={cx} cy={cy + 14} rx="64" ry="26" fill="#986B43" />
+                        <ellipse
+                          cx={cx}
+                          cy={cy + 8}
+                          rx="62"
+                          ry="23"
+                          fill={isSelected ? '#E9C75B' : '#78A94B'}
+                          stroke="#F5EBD3"
+                          strokeWidth="3"
+                        />
+
+                        {/* Checkpoint Flag Pole & Pennant */}
+                        <line
+                          x1={cx}
+                          y1={cy + 6}
+                          x2={cx}
+                          y2={cy - 48}
+                          stroke="#F5EBD3"
+                          strokeWidth="5"
+                          strokeLinecap="round"
+                        />
+                        <polygon
+                          points={`${cx},${cy - 48} ${cx + 42},${cy - 36} ${cx},${cy - 24}`}
+                          fill={isSelected ? '#D97736' : '#E9C75B'}
+                        />
+
+                        {/* Step Number Node */}
+                        <circle
+                          cx={cx}
+                          cy={cy + 8}
+                          r="20"
+                          fill="#0D392B"
+                          stroke="#F5EBD3"
+                          strokeWidth="3"
+                        />
+                        <text
+                          x={cx}
+                          y={cy + 14}
+                          textAnchor="middle"
+                          fill="#E9C75B"
+                          fontSize="15"
+                          fontWeight="900"
+                        >
+                          {cp.step}
+                        </text>
+
+                        {/* Checkpoint Label Pill */}
+                        <rect
+                          x={cx - 58}
+                          y={cy + 42}
+                          width="116"
+                          height="28"
+                          rx="12"
+                          fill="#0D392B"
+                          stroke={isSelected ? '#E9C75B' : '#78A94B'}
+                          strokeWidth="2"
+                        />
+                        <text
+                          x={cx}
+                          y={cy + 60}
+                          textAnchor="middle"
+                          fill="#F5EBD3"
+                          fontSize="13"
+                          fontWeight="900"
+                        >
+                          {cp.title}
+                        </text>
+                      </g>
+                    );
+                  })}
+                </svg>
+              </div>
+            </div>
+
+            {/* Interactive Checkpoint Cards Below Map */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mt-4">
+              {JOURNEY_CHECKPOINTS.map((cp) => {
+                const isSelected = activeCheckpoint === cp.step;
+                return (
+                  <button
+                    key={cp.step}
+                    type="button"
+                    onClick={() => {
+                      setActiveCheckpoint(cp.step);
+                      scrollToSection(cp.targetId);
+                    }}
+                    className={`text-left p-4 rounded-2xl border-2 transition-all cursor-pointer ${
+                      isSelected
+                        ? 'bg-[#F5EBD3] text-[#0D392B] border-[#E9C75B] shadow-lg scale-[1.02]'
+                        : 'bg-[#0D392B]/70 text-[#F5EBD3] border-[#78A94B]/40 hover:bg-[#0D392B]'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between mb-1.5">
+                      <span
+                        className={`text-xs font-black px-2.5 py-0.5 rounded-lg ${
+                          isSelected ? 'bg-[#174D38] text-[#E9C75B]' : 'bg-[#78A94B]/30 text-[#E9C75B]'
+                        }`}
+                      >
+                        {cp.step} — {cp.title}
+                      </span>
+                      <ChevronRight className="w-4 h-4 opacity-70" />
+                    </div>
+                    <p className="text-xs font-extrabold opacity-80 mb-1">{cp.subtitle}</p>
+                    <p className="text-xs leading-relaxed opacity-90">{cp.description}</p>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* =====================================================================
+          SECTION 7: QR CODE COLLECTION CENTER — YOUR ADVENTURE QR COLLECTION
+          Displays all 6 real scannable QR codes with PNG & ZIP download support
+          ===================================================================== */}
+      <section id="qr-collection" className="py-20 sm:py-28 relative">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
+            <div>
+              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#174D38] text-[#E9C75B] font-black text-xs tracking-widest uppercase mb-3">
+                <QrCode className="w-4 h-4" />
+                <span>INSTANT MOBILE SCAN ACCESS</span>
+              </div>
+              <h2
+                className="text-3xl sm:text-5xl font-black text-[#0D392B]"
+                style={{ fontFamily: "'Fredoka', sans-serif" }}
+              >
+                YOUR ADVENTURE QR COLLECTION.
+              </h2>
+              <p className="mt-2 text-base font-bold text-[#174D38]/85 max-w-2xl">
+                Scan any QR code directly with your smartphone camera or download individual PNG badges and the complete ZIP archive.
+              </p>
+            </div>
+
+            {/* Download All QR Codes as ZIP Button */}
+            <button
+              type="button"
+              disabled={zipping}
+              onClick={() => downloadAllQrCodesAsZip(LEARNING_ZONES, setZipping)}
+              className="inline-flex items-center justify-center gap-2.5 px-6 py-4 rounded-2xl bg-gradient-to-b from-[#174D38] to-[#0D392B] text-[#E9C75B] font-black text-sm tracking-wide shadow-[0_6px_0_#78A94B] hover:brightness-110 active:translate-y-1 transition-all cursor-pointer disabled:opacity-60"
+            >
+              <Archive className="w-5 h-5" />
+              <span>{zipping ? 'PACKAGING ZIP...' : 'DOWNLOAD ALL QR CODES (ZIP)'}</span>
+            </button>
+          </div>
+
+          {/* 6 QR Code Cards Grid */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+            {LEARNING_ZONES.map((zone) => (
+              <div
+                key={`qr-${zone.id}`}
+                className="bg-white/90 rounded-[2rem] p-6 border-4 border-[#174D38]/25 shadow-[0_10px_0_#986B43] flex flex-col items-center text-center hover:-translate-y-1.5 transition-transform"
+              >
+                <div className="w-full flex items-center justify-between text-xs font-black uppercase tracking-wider text-[#174D38] mb-3">
+                  <span className="px-3 py-1 rounded-full bg-[#F5EBD3]">ZONE {zone.number}</span>
+                  <span className="text-[#986B43]">{zone.platform}</span>
+                </div>
+
+                <h3
+                  className="text-xl font-black text-[#0D392B] mb-1"
+                  style={{ fontFamily: "'Fredoka', sans-serif" }}
+                >
+                  {zone.type}
+                </h3>
+                <p className="text-xs font-extrabold text-[#78A94B] uppercase tracking-wider mb-4">
+                  {zone.location}
+                </p>
+
+                {/* Scannable QR Image on Pure White Background */}
+                <div
+                  onClick={() => {
+                    sfx.playPop();
+                    setActiveQrZone(zone);
+                  }}
+                  title="Click to enlarge QR Code"
+                  className="cursor-pointer transition-transform hover:scale-105 mb-4"
+                >
+                  <ScannableQRCode url={zone.url} alt={zone.qrFilename} size={172} />
+                </div>
+
+                <p className="text-[11px] font-mono text-[#0D392B]/70 mb-4 truncate max-w-full px-2">
+                  {zone.qrFilename}
+                </p>
+
+                {/* Required Buttons: VIEW QR CODE, DOWNLOAD QR PNG, COPY LINK */}
+                <div className="w-full grid grid-cols-1 gap-2.5 mt-auto">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      sfx.playPop();
+                      setActiveQrZone(zone);
+                    }}
+                    className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-[#E9C75B] hover:bg-[#dfc050] text-[#0D392B] font-black text-xs tracking-wider uppercase shadow-[0_3px_0_#986B43] active:translate-y-0.5 transition-all cursor-pointer"
+                  >
+                    <QrCode className="w-4 h-4" />
+                    <span>VIEW QR CODE</span>
+                  </button>
+
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => downloadBrandedQrPng(zone)}
+                      className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-[#78A94B] hover:bg-[#69983f] text-white font-black text-xs shadow-[0_3px_0_#174D38] active:translate-y-0.5 transition-all cursor-pointer"
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                      <span>DOWNLOAD QR PNG</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => handleCopyLink(zone)}
+                      className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-[#F5EBD3] hover:bg-[#ebe0c5] text-[#0D392B] font-black text-xs border border-[#174D38]/25 shadow-[0_3px_0_#174D38]/40 active:translate-y-0.5 transition-all cursor-pointer"
+                    >
+                      {copiedId === zone.id ? (
+                        <>
+                          <Check className="w-3.5 h-3.5 text-[#174D38]" />
+                          <span>COPIED!</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="w-3.5 h-3.5" />
+                          <span>COPY LINK</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* =====================================================================
+          SECTION 10: CLOSING SECTION — ADVENTURE COMPLETED!
+          Sunset tropical island celebration with trophy, fruits, confetti & mascot
+          ===================================================================== */}
+      <footer
+        className="relative pt-20 pb-24 text-[#F5EBD3] overflow-hidden rounded-t-[3rem]"
+        style={{
+          background: 'linear-gradient(180deg, #174D38 0%, #986B43 52%, #E9C75B 125%)'
+        }}
+      >
+        {/* Celebratory Confetti Dots */}
+        <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+          {[
+            { top: '12%', left: '10%', color: '#E9C75B' },
+            { top: '22%', left: '25%', color: '#78A94B' },
+            { top: '15%', left: '78%', color: '#F5EBD3' },
+            { top: '35%', left: '88%', color: '#E9C75B' },
+            { top: '42%', left: '14%', color: '#78A94B' },
+            { top: '18%', left: '52%', color: '#E9C75B' }
+          ].map((dot, idx) => (
+            <span
+              key={idx}
+              className="absolute w-3.5 h-3.5 rounded-sm rotate-45 animate-bounce"
+              style={{
+                top: dot.top,
+                left: dot.left,
+                backgroundColor: dot.color,
+                animationDelay: `${idx * 0.35}s`
+              }}
+            />
+          ))}
+        </div>
+
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
+          {/* Celebrating Mascot + Golden Trophy + Collectible Fruits */}
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-6 mb-8">
+            <div className="w-20 h-20 rounded-3xl bg-[#F5EBD3] border-4 border-[#986B43] shadow-xl flex items-center justify-center text-4xl animate-float-slow">
+              🏆
+            </div>
+
+            <MedixaMascot pose="celebrating" className="w-48 h-52" />
+
+            <div
+              className="w-20 h-20 rounded-3xl bg-[#F5EBD3] border-4 border-[#78A94B] shadow-xl flex items-center justify-center text-4xl animate-float-slow"
+              style={{ animationDelay: '0.8s' }}
+            >
+              🥭
+            </div>
+          </div>
+
+          <div className="inline-block px-5 py-1.5 rounded-full bg-[#0D392B] text-[#E9C75B] font-black text-xs tracking-widest uppercase mb-4 shadow-md">
+            STAGE CLEAR • ALL ZONES UNLOCKED
+          </div>
+
+          <h2
+            className="text-4xl sm:text-5xl md:text-6xl font-black text-[#F5EBD3] drop-shadow-[0_4px_0_#0D392B] mb-3"
+            style={{ fontFamily: "'Fredoka', sans-serif" }}
+          >
+            ADVENTURE COMPLETED!
+          </h2>
+
+          <p className="text-lg sm:text-2xl font-black text-[#E9C75B] tracking-wide mb-2">
+            THANK YOU FOR EXPLORING MEDIXA.
+          </p>
+
+          <p className="text-sm sm:text-base font-extrabold text-[#F5EBD3]/90 mb-10">
+            All Your Learning Media in One Place.
+          </p>
+
+          {/* Closing Action Buttons */}
+          <div className="flex flex-wrap items-center justify-center gap-4">
+            <button
+              type="button"
+              onClick={() => scrollToSection('top-home')}
+              className="inline-flex items-center gap-2.5 px-8 py-4 rounded-2xl bg-[#F5EBD3] text-[#0D392B] font-black text-base shadow-[0_6px_0_#0D392B] hover:brightness-105 active:translate-y-1 transition-all cursor-pointer"
+            >
+              <ArrowUp className="w-5 h-5" />
+              <span>BACK TO HOME</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => scrollToSection('adventure-zones')}
+              className="inline-flex items-center gap-2.5 px-8 py-4 rounded-2xl bg-gradient-to-b from-[#78A94B] to-[#527D2E] text-white font-black text-base shadow-[0_6px_0_#0D392B] hover:brightness-105 active:translate-y-1 transition-all cursor-pointer"
+            >
+              <RotateCcw className="w-5 h-5" />
+              <span>EXPLORE AGAIN</span>
+            </button>
+          </div>
+        </div>
+      </footer>
+
+      {/* QR Code Inspection & Download Modal */}
+      <QrCodeModal
+        zone={activeQrZone}
+        onClose={() => setActiveQrZone(null)}
+        copiedId={copiedId}
+        onCopy={handleCopyLink}
+      />
+    </div>
+  );
+}
